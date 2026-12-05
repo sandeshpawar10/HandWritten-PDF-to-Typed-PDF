@@ -69,6 +69,8 @@ service cloud.firestore {
         
         allow create: if isSignedIn() && 
                         isValidId(versionId) &&
+                        isOwner(getAfter(/databases/$(database)/documents/documents/$(documentId)).data.userId) &&
+                        getAfter(/databases/$(database)/documents/documents/$(documentId)).data.get('deleting', false) == false &&
                         isValidVersion(incoming()) &&
                         incoming().createdAt == request.time;
 

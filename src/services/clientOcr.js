@@ -67,7 +67,7 @@ async function renderPageToCanvas(page, scale = 2.0) {
  * @param {Function} onProgress - Progress callback
  * @returns {Object} { text, totalPages, pagesProcessed }
  */
-export async function clientSideOcr(file, onProgress) {
+export async function clientSideOcr(file, onProgress, signal) {
   await loadDependencies(onProgress);
 
   const isPdf = file.type === 'application/pdf';
@@ -79,6 +79,10 @@ export async function clientSideOcr(file, onProgress) {
     const arrayBuffer = await file.arrayBuffer();
     const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
     totalPages = pdfDoc.numPages;
+    if (totalPages > 100) {
+      await pdfDoc.destroy();
+      throw new Error('Select a PDF with up to 100 pages.');
+    }
 
     onProgress?.({
       current: 0,
@@ -92,34 +96,37 @@ export async function clientSideOcr(file, onProgress) {
       logger: () => {} // Suppress verbose logging
     });
 
-    for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-      onProgress?.({
-        current: pageNum,
-        total: totalPages,
-        percent: Math.round(((pageNum - 1) / totalPages) * 100),
-        message: `Processing page ${pageNum} of ${totalPages} (client-side)...`
-      });
+    try {
+      for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+        signal?.throwIfAborted();
+        onProgress?.({
+          current: pageNum,
+          total: totalPages,
+          percent: Math.round(((pageNum - 1) / totalPages) * 100),
+          message: `Processing page ${pageNum} of ${totalPages} (client-side)...`
+        });
 
-      try {
-        const page = await pdfDoc.getPage(pageNum);
-        const canvas = renderPageToCanvas(page, 2.0);
+        try {
+          const page = await pdfDoc.getPage(pageNum);
+          const canvas = renderPageToCanvas(page, 2.0);
 
-        const { data } = await worker.recognize(await canvas);
+          const { data } = await worker.recognize(await canvas);
 
-        if (pageNum > 1) allText += '\n\n---\n\n';
-        allText += data.text || '';
+          if (pageNum > 1) allText += '\n\n---\n\n';
+          if (!data.text?.trim()) throw new Error('No readable text.');
+          allText += data.text;
 
-        // Help GC
-        (await canvas).width = 0;
-        (await canvas).height = 0;
-      } catch (err) {
-        console.warn(`Client OCR: Page ${pageNum} failed:`, err);
-        if (pageNum > 1) allText += '\n\n---\n\n';
-        allText += `[Page ${pageNum} could not be processed: ${err.message}]`;
+          // Help GC
+          (await canvas).width = 0;
+          (await canvas).height = 0;
+        } catch (err) {
+          throw new Error(`Page ${pageNum} could not be processed: ${err.message}`);
+        }
       }
+    } finally {
+      await worker.terminate();
+      await pdfDoc.destroy();
     }
-
-    await worker.terminate();
   } else {
     // Single image
     onProgress?.({
@@ -133,9 +140,13 @@ export async function clientSideOcr(file, onProgress) {
       logger: () => {}
     });
 
-    const { data } = await worker.recognize(file);
-    allText = data.text || '';
-    await worker.terminate();
+    try {
+      signal?.throwIfAborted();
+      const { data } = await worker.recognize(file);
+      allText = data.text || '';
+    } finally {
+      await worker.terminate();
+    }
   }
 
   onProgress?.({

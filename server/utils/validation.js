@@ -100,7 +100,7 @@ export function parseBase64Payload(rawData) {
   }
 
   // Estimate decoded byte size before decoding to avoid memory bombs
-  const estimatedBytes = Math.ceil((cleanData.length * 3) / 4);
+  const estimatedBytes = Buffer.byteLength(cleanData, 'base64');
   if (estimatedBytes > LIMITS.MAX_FILE_SIZE_BYTES) {
     throw {
       status: 413,

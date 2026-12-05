@@ -1,13 +1,13 @@
-import { useCallback, useEffect } from 'react';
+import { exportServerPdf } from '../services/export';
+import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Upload, FileImage, FileText, Loader2, X, Download, AlertCircle, CheckCircle2, Clock, RotateCw, Sparkles } from 'lucide-react';
+import { Eye, FileImage, FileText, Loader2, X, Download, AlertCircle, CheckCircle2, Clock, RotateCw, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 import { toast } from './Toast';
 import { ChunkedProgressBar } from './ChunkedProgressBar';
 import { downloadBase64File } from '../services/chunkedOcr';
 import { InlineAIStatus, AnimatedCounter, DeleteButton } from './rare';
-import { addNotification } from '../lib/notifications';
 
 // File size limits - prevent backend OOM
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
@@ -19,7 +19,7 @@ function getFileIcon(fileName) {
   return FileImage;
 }
 
-export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, processingProgress }) {
+export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPreview }) {
   const onDrop = useCallback((acceptedFiles, rejectedFiles) => {
     // Filter out files that are too large
     const validFiles = [];
@@ -36,12 +36,15 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
       }
     }
 
-    // Handle rejected files (wrong type)
-    for (const rejected of rejectedFiles) {
-      errors.push({
-        file: rejected.file.name,
-        error: 'Invalid file type. Only PDF and image files are supported.'
-      });
+    if (rejectedFiles.some(item => item.errors.some(e => e.code === 'too-many-files'))) {
+      toast.error('Select up to 10 files at a time.');
+    }
+    for (const { file, errors: reasons } of rejectedFiles) {
+      for (const reason of reasons) {
+        if (reason.code === 'too-many-files') continue;
+        errors.push({ file: file.name, error: reason.code === 'file-too-large'
+          ? 'Maximum file size is 25 MiB.' : reason.message });
+      }
     }
 
     // Show errors to user
@@ -66,38 +69,16 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
       'image/webp': ['.webp']
     },
     multiple: true,
-    maxSize: MAX_FILE_SIZE, // 20MB limit
+    maxSize: MAX_FILE_SIZE, // 25 MiB limit
     maxFiles: 10 // Prevent uploading too many files at once
   });
 
   const completed = jobs.filter(j => j.status === 'completed').length;
-  const processing = jobs.filter(j => j.status === 'converting' || j.status === 'pending').length;
+  const processing = jobs.filter(j => j.status === 'converting' || j.status === 'pending' || j.status === 'saving').length;
   const total = jobs.length;
 
-  // Emit durable notifications when jobs complete or fail
-  useEffect(() => {
-    jobs.forEach(job => {
-      if (job.status === 'completed' && !job._notified) {
-        job._notified = true;
-        addNotification({
-          title: 'Document transcribed',
-          message: `${job.file.name} was successfully transcribed.`,
-          type: 'success',
-          docId: job.id
-        });
-      } else if (job.status === 'failed' && !job._notified) {
-        job._notified = true;
-        addNotification({
-          title: 'Transcription failed',
-          message: `${job.file.name}: ${job.error || 'Server error occurred'}`,
-          type: 'error',
-          docId: job.id
-        });
-      }
-    });
-  }, [jobs]);
-
   const statusConfig = {
+    saving: { label: "Saving", icon: Loader2, color: "text-[#C4853C]" },
     pending:    { label: 'Queued',     icon: Clock,         color: 'text-[#8C7B6B]',  bg: 'bg-[#8C7B6B]/10' },
     converting: { label: 'Processing', icon: Loader2,       color: 'text-[#C4853C]',  bg: 'bg-[#C4853C]/10' },
     completed:  { label: 'Done',       icon: CheckCircle2,  color: 'text-[#5B8C5A]',  bg: 'bg-[#5B8C5A]/10' },
@@ -195,7 +176,7 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
               {isDragActive ? "Release to transform" : "Drop your handwritten notes"}
             </motion.h3>
             <p className="text-xs sm:text-sm text-[#8C7B6B] max-w-sm font-medium leading-relaxed">
-              Supports PDF and image files (max {MAX_FILE_SIZE_MB} MB per file)
+              Supports PDF and image files (up to 10 files, {MAX_FILE_SIZE_MB} MiB each)
             </p>
 
             <div className="flex gap-2 sm:gap-3 mt-6 sm:mt-10">
@@ -259,6 +240,7 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
           <div className="space-y-3">
             <AnimatePresence initial={false}>
               {jobs.map(job => {
+                const processingProgress = job.progress;
                 const cfg = statusConfig[job.status];
                 const TypeIcon = getFileIcon(job.file.name);
                 return (
@@ -299,16 +281,21 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
                       {/* Right: Status Badge & Action Buttons */}
                       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         {/* Status Badge using Rare UI Inline AI Status */}
-                        <InlineAIStatus
-                          state={job.status === 'converting' ? (processingProgress?.stage === 'formatting' ? 'formatting' : processingProgress?.stage === 'verifying' ? 'verifying' : 'ocr') : job.status}
+                        {job.status === 'saving' ? <span role="status">Saving…</span> : <InlineAIStatus
+                          state={job.status === 'saving' ? null : job.status === 'converting' ? (processingProgress?.stage === 'formatting' ? 'formatting' : processingProgress?.stage === 'verifying' ? 'verifying' : 'ocr') : job.status}
                           detail={
-                            processingProgress?.jobId === job.id && processingProgress?.total > 0
+                            processingProgress && processingProgress?.total > 0
                               ? (processingProgress?.inFlight > 0
                                   ? `${processingProgress.current}/${processingProgress.total} (${processingProgress.inFlight} active)`
                                   : `${processingProgress.current}/${processingProgress.total}`)
                               : undefined
                           }
-                        />
+                        />}
+                        {job.content && (
+                          <button type="button" aria-label={`Preview ${job.file.name}`} onClick={() => onPreview(job)}>
+                            <Eye className="w-5 h-5" />
+                          </button>
+                        )}
 
                         {/* Download button for completed */}
                         {job.status === 'completed' && (
@@ -319,7 +306,7 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
                             onClick={(e) => {
                               e.stopPropagation();
                               if (!job.formattedPdf) {
-                                toast.error('Server-formatted PDF was not generated. Please retry the conversion.');
+                                exportServerPdf(job.file.name, job.content).catch(error => toast.error(error.message));
                                 return;
                               }
                               downloadBase64File(
@@ -328,13 +315,11 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
                                 'application/pdf'
                               );
                             }}
-                            title={job.formattedPdf ? "Download server-formatted PDF" : "Server PDF unavailable"}
+                            title={job.formattedPdf ? "Download server-formatted PDF" : "Save as PDF"}
                             aria-label="Download formatted PDF"
                             className={cn(
                               "min-w-[36px] min-h-[36px] p-2 rounded-xl bg-white/90 border border-[#E8DFD0] transition-all shadow-xs flex items-center justify-center",
-                              job.formattedPdf
-                                ? "hover:bg-[#8B5E3C]/10 hover:border-[#8B5E3C]/30 hover:text-[#8B5E3C] text-[#8C7B6B]"
-                                : "opacity-40 cursor-not-allowed text-[#8C7B6B]"
+                              "hover:bg-[#8B5E3C]/10 text-[#8C7B6B]"
                             )}
                           >
                             <Download className="w-4 h-4" />
@@ -365,7 +350,7 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
                         )}
 
                         {/* Remove / Cancel button using Rare UI DeleteButton for completed/failed */}
-                        {job.status === 'converting' ? (
+                        {job.status === 'saving' ? null : job.status === 'converting' ? (
                           <motion.button
                             type="button"
                             whileHover={{ scale: 1.08 }}
@@ -392,7 +377,7 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
                     {/* Bottom Tier: Full-Width (100%) Progress Bar & Details */}
                     {job.status === 'converting' && (
                       <div className="w-full pt-1">
-                        {processingProgress?.jobId === job.id ? (
+                        {processingProgress ? (
                           <ChunkedProgressBar progress={processingProgress} />
                         ) : (
                           <ChunkedProgressBar
@@ -408,6 +393,7 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, proces
                       </div>
                     )}
 
+                    {job.status === 'saving' && <p className="text-sm">Waiting for storage confirmation. Keep this tab open.</p>}
                     {job.status === 'failed' && job.error && (
                       <div className="w-full pt-1">
                         <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-red-50/80 border border-red-100 text-[11px] text-[#C25B4E] font-medium leading-relaxed break-words">

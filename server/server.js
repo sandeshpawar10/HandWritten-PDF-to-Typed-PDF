@@ -127,6 +127,9 @@ app.use(compression({
 // Base64-encoded PDFs can be large, but we need to prevent OOM crashes
 // on low-memory environments (Render free tier = 512MB RAM)
 // Limit: 25MB allows most documents while preventing memory exhaustion
+// Allow the encoded file plus the JSON envelope. Validation caps decoded bytes.
+const ocrJson = express.json({ limit: 4 * Math.ceil(25 * 1024 * 1024 / 3) + 4096 });
+app.use(['/api/ocr', '/api/v1/ocr'], ocrJson);
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 

@@ -1,3 +1,5 @@
+import { auth } from '../lib/firebase';
+import { needsBrowserPdf } from '../lib/pdfText';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Save, ArrowLeft, Loader2, Check, RotateCcw, BarChart3, Eye, Pencil, Download, FileText, FileType, FileDown, Sparkles, Menu, X, Columns, Printer } from 'lucide-react';
@@ -12,7 +14,7 @@ import { cn } from '../lib/utils';
 
 
 
-export function Editor({ doc, onBack, versions }) {
+export function Editor({ doc, onBack, versions, onDirtyChange }) {
   const [content, setContent] = useState(doc.content);
   const [title, setTitle] = useState(doc.title);
   const [isSaving, setIsSaving] = useState(false);
@@ -99,6 +101,17 @@ export function Editor({ doc, onBack, versions }) {
   };
 
 
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+    return () => onDirtyChange?.(false);
+  }, [isDirty, onDirtyChange]);
+
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const revision = useRef(0);
   const saveTimeoutRef = useRef(null);
   const latestContentRef = useRef(content);
   const latestTitleRef = useRef(title);
@@ -120,7 +133,7 @@ export function Editor({ doc, onBack, versions }) {
           clearTimeout(saveTimeoutRef.current);
           saveTimeoutRef.current = null;
         }
-        if (isDirtyRef.current && docRef.current?.id) {
+        if (isDirtyRef.current && docRef.current?.id && auth.currentUser?.uid === docRef.current.userId) {
           updateDocument(docRef.current.id, {
             content: latestContentRef.current,
             title: latestTitleRef.current,
@@ -164,6 +177,7 @@ export function Editor({ doc, onBack, versions }) {
       saveTimeoutRef.current = null;
     }
 
+    const savingRevision = revision.current;
     setIsSaving(true);
     setSaveError(null);
     setSaveSuccess(false);
@@ -172,6 +186,7 @@ export function Editor({ doc, onBack, versions }) {
       await updateDocument(doc.id, { content, title });
       await saveVersion(doc.id, doc.userId, content, 'Manual save');
       setLastSaved(new Date());
+      if (revision.current !== savingRevision) return;
       setIsDirty(false);
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
@@ -203,6 +218,7 @@ export function Editor({ doc, onBack, versions }) {
       clearTimeout(saveTimeoutRef.current);
     }
 
+    const savingRevision = revision.current;
     saveTimeoutRef.current = setTimeout(async () => {
       if (!isSaving && isDirty) {
         setIsSaving(true);
@@ -211,7 +227,7 @@ export function Editor({ doc, onBack, versions }) {
         try {
           await updateDocument(doc.id, { content, title });
           setLastSaved(new Date());
-          setIsDirty(false);
+          if (revision.current === savingRevision) setIsDirty(false);
         } catch (error) {
           setSaveError(error?.message || 'Auto-save failed.');
           console.error('Auto-save error:', error);
@@ -229,6 +245,10 @@ export function Editor({ doc, onBack, versions }) {
   }, [content, title, isDirty, isSaving, doc.id]);
 
   const handleExport = async (format) => {
+    if (format === 'pdf' && needsBrowserPdf(title + content)) {
+      toast.info('Choose Save as PDF in the print dialog to preserve all characters.');
+      format = 'print';
+    }
     setIsExporting(format);
     setShowMobileMenu(false);
     try {
@@ -248,6 +268,7 @@ export function Editor({ doc, onBack, versions }) {
         setShowPrintPreview(true);
         setMode('preview');
         await new Promise(r => setTimeout(r, 600));
+        if (!mounted.current) return;
         await printCurrentView(title, content, { pageMode: pdfPageMode });
       } else {
         await exportToTxt(title, content);
@@ -309,7 +330,7 @@ export function Editor({ doc, onBack, versions }) {
               title="Download authentic server-rendered PDF"
             >
               {isExporting === 'pdf' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
-              {isExporting === 'pdf' ? '…' : 'Server PDF'}
+              {isExporting === 'pdf' ? '…' : needsBrowserPdf(title + content) ? 'Save as PDF' : 'Server PDF'}
             </motion.button>
             <motion.button
               whileHover={{ scale: 1.05, y: -2 }}
@@ -481,7 +502,7 @@ export function Editor({ doc, onBack, versions }) {
               <ArrowLeft className="w-5 h-5 text-[#3D2E1C]" />
             </button>
             <div className="flex flex-col min-w-0 flex-1">
-              <input type="text" value={title} onChange={e => { setTitle(e.target.value); setIsDirty(true); }}
+              <input type="text" value={title} onChange={e => { setTitle(e.target.value); revision.current++; setIsDirty(true); }}
                 className="text-lg sm:text-xl font-serif font-black text-[#3D2E1C] bg-transparent border-none focus:ring-0 p-0 truncate focus:outline-none tracking-tight w-full max-w-[150px] xs:max-w-[200px] sm:max-w-none" placeholder="Untitled Document" />
               <div className="flex items-center gap-2 mt-0.5">
                 <AnimatedBadge isDirty={isDirty} saveSuccess={saveSuccess} />
@@ -551,7 +572,7 @@ export function Editor({ doc, onBack, versions }) {
                     <div className="text-xs font-bold text-[#8C7B6B] mb-3 uppercase tracking-wider flex items-center gap-1.5">
                       <Pencil className="w-3.5 h-3.5 text-[#8B5E3C]" /> Markdown Source
                     </div>
-                    <textarea value={content} onChange={e => { setContent(e.target.value); setIsDirty(true); setSaveSuccess(false); }}
+                    <textarea value={content} onChange={e => { setContent(e.target.value); revision.current++; setIsDirty(true); setSaveSuccess(false); }}
                       className="w-full flex-1 min-h-[550px] resize-none border-none focus:ring-0 p-0 text-[#3D2E1C] leading-relaxed text-sm bg-transparent placeholder:text-[#8C7B6B]/50 font-mono focus:outline-none"
                       placeholder="Type or paste markdown..." spellCheck={false} />
                   </div>
@@ -567,7 +588,7 @@ export function Editor({ doc, onBack, versions }) {
                 </div>
               ) : mode === 'edit' ? (
                 <motion.div key="edit" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="p-5 sm:p-12 md:p-20">
-                  <textarea value={content} onChange={e => { setContent(e.target.value); setIsDirty(true); setSaveSuccess(false); }}
+                  <textarea value={content} onChange={e => { setContent(e.target.value); revision.current++; setIsDirty(true); setSaveSuccess(false); }}
                     className="w-full min-h-[500px] sm:min-h-[900px] resize-none border-none focus:ring-0 p-0 text-[#3D2E1C] leading-relaxed text-base sm:text-lg bg-transparent placeholder:text-[#8C7B6B]/50 font-mono focus:outline-none"
                     placeholder="Type or paste markdown..." spellCheck={false} />
                 </motion.div>
@@ -627,7 +648,7 @@ export function Editor({ doc, onBack, versions }) {
         onClose={() => setRestoreVersion(null)}
         onConfirm={() => {
           setContent(restoreVersion.content);
-          setIsDirty(true);
+          revision.current++; setIsDirty(true);
           setShowMobileMenu(false);
           setRestoreVersion(null);
         }}

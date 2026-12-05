@@ -1,6 +1,8 @@
 import {
   collection,
   addDoc,
+  setDoc,
+  writeBatch,
   updateDoc,
   deleteDoc,
   doc,
@@ -10,7 +12,7 @@ import {
   limit,
   onSnapshot,
   serverTimestamp,
-  getDocs,
+  getDocsFromServer,
   FirestoreError
 } from 'firebase/firestore';
 import { db, auth } from '../lib/firebase';
@@ -112,8 +114,9 @@ export function subscribeToDocuments(userId, callback, onError) {
   });
 }
 
-export async function createDocument(userId, title, content, originalFileName) {
-  return addDoc(collection(db, COLLECTION_NAME), {
+export async function createDocument(userId, title, content, originalFileName, jobId) {
+  const ref = jobId ? doc(db, COLLECTION_NAME, jobId) : doc(collection(db, COLLECTION_NAME));
+  await setDoc(ref, {
     userId,
     title,
     content,
@@ -122,6 +125,7 @@ export async function createDocument(userId, title, content, originalFileName) {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   });
+  return ref;
 }
 
 export async function updateDocument(documentId, updates) {
@@ -134,6 +138,7 @@ export async function updateDocument(documentId, updates) {
 }
 
 export async function saveVersion(documentId, userId, content, note) {
+  if (auth.currentUser?.uid !== userId) throw new Error('Account changed.');
   return addDoc(collection(db, COLLECTION_NAME, documentId, 'versions'), {
     documentId,
     userId,
@@ -172,17 +177,17 @@ export const deleteDocument = async (documentId) => {
   const user = auth.currentUser;
   if (!user) throw new Error('Not authenticated');
 
-  // Attempt to delete versions subcollection first
-  try {
-    const versionsRef = collection(db, COLLECTION_NAME, documentId, 'versions');
-    const versionsQuery = query(versionsRef, where('userId', '==', user.uid));
-    const versionsSnapshot = await getDocs(versionsQuery);
-    if (!versionsSnapshot.empty) {
-      const deletePromises = versionsSnapshot.docs.map(docSnap => deleteDoc(docSnap.ref));
-      await Promise.all(deletePromises);
-    }
-  } catch (versionsErr) {
-    console.warn('Could not clean up document versions subcollection:', versionsErr.message);
+  // Block concurrent version creation. A failed cleanup leaves the parent
+  // in place so deleting it again resumes from the remaining versions.
+  await updateDocument(documentId, { deleting: true });
+  const versionsRef = collection(db, COLLECTION_NAME, documentId, 'versions');
+  const versionsQuery = query(versionsRef, where('userId', '==', user.uid), limit(100));
+  for (;;) {
+    const snapshot = await getDocsFromServer(versionsQuery);
+    if (snapshot.empty) break;
+    const batch = writeBatch(db);
+    snapshot.docs.forEach(version => batch.delete(version.ref));
+    await batch.commit();
   }
 
   // Authoritatively delete the primary document

@@ -1,3 +1,4 @@
+import { needsBrowserPdf } from '../lib/pdfText.js';
 import { saveAs } from 'file-saver';
 import {
   Document as DocxDocument, Packer, Paragraph, TextRun,
@@ -167,12 +168,21 @@ function parseInlineRuns(text) {
 
 // ── Export functions ──
 
+let workspaceGeneration = 0;
+let cleanupPrint;
+
+export function resetExports() {
+  workspaceGeneration++;
+  cleanupPrint?.();
+}
+
 export async function exportToTxt(title, content) {
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   saveAs(blob, `${title}.txt`);
 }
 
 export const exportToDocx = async (title, content) => {
+  const generation = workspaceGeneration;
   const blocks = parseMarkdownBlocks(content);
   const children = [];
 
@@ -299,6 +309,7 @@ export const exportToDocx = async (title, content) => {
   });
 
   const blob = await Packer.toBlob(doc);
+  if (generation !== workspaceGeneration) return;
   saveAs(blob, `${title}.docx`);
 }
 
@@ -383,7 +394,7 @@ export function sanitizeTextForPdf(text) {
   let replaced = str.replace(TRANSLITERATION_REGEX, match => TRANSLITERATION_MAP[match]);
 
   try {
-    replaced = replaced.normalize('NFKD');
+    replaced = replaced.normalize('NFC');
   } catch {
     // ignore
   }
@@ -419,6 +430,11 @@ export function sanitizeTextForPdf(text) {
  * Activated when server endpoints are offline or unreachable.
  */
 export async function generateClientPdf(title, content, options = {}) {
+  const generation = workspaceGeneration;
+  if (needsBrowserPdf(title + content)) {
+    await printCurrentView(title, content, options);
+    return { browserPrint: true };
+  }
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
   const pdfDoc = await PDFDocument.create();
   const cleanTitle = sanitizeTextForPdf((title || 'Document').trim());
@@ -564,6 +580,7 @@ export async function generateClientPdf(title, content, options = {}) {
   const pdfBytes = await pdfDoc.save();
   const blob = new Blob([pdfBytes], { type: 'application/pdf' });
   const safeTitle = (title || 'document').replace(/[/\\?%*:|"<>]/g, '_').trim();
+  if (generation !== workspaceGeneration) return;
   saveAs(blob, `${safeTitle}.pdf`);
 
   return {
@@ -578,6 +595,11 @@ export async function generateClientPdf(title, content, options = {}) {
  * Falls back to client-side generation if server endpoints are unreachable.
  */
 export async function exportServerPdf(title, content, options = {}) {
+  const generation = workspaceGeneration;
+  if (needsBrowserPdf(title + content)) {
+    await printCurrentView(title, content, options);
+    return { browserPrint: true };
+  }
   const { pageMode = 'clean-reflow' } = options;
 
   if (!content || !content.trim()) {
@@ -602,6 +624,7 @@ export async function exportServerPdf(title, content, options = {}) {
   let lastError = null;
   for (const url of endpointsToTry) {
     try {
+      if (generation !== workspaceGeneration) return;
       const res = await fetch(url, {
         method: 'POST',
         headers: {
@@ -640,6 +663,7 @@ export async function exportServerPdf(title, content, options = {}) {
       const byteArray = new Uint8Array(byteNumbers);
       const blob = new Blob([byteArray], { type: 'application/pdf' });
       const safeTitle = (title || 'document').replace(/[/\\?%*:|"<>]/g, '_').trim();
+      if (generation !== workspaceGeneration) return;
       saveAs(blob, `${safeTitle}_formatted.pdf`);
 
       return data;
@@ -651,6 +675,7 @@ export async function exportServerPdf(title, content, options = {}) {
 
   // Server endpoints failed - activate client-side PDF fallback
   console.warn('Server PDF endpoints unavailable; generating client fallback:', lastError?.message);
+  if (generation !== workspaceGeneration) return;
   return await generateClientPdf(title, content, options);
 }
 
@@ -762,6 +787,7 @@ export async function printCurrentView(title, content, options = {}) {
     clone.prepend(header);
   }
 
+  cleanupPrint?.();
   document.body.appendChild(clone);
 
   // Inject print-specific CSS
@@ -993,6 +1019,16 @@ export async function printCurrentView(title, content, options = {}) {
     }
   `;
   document.head.appendChild(styleEl);
+  const cleanup = () => {
+    clone.remove();
+    styleEl.remove();
+    clearTimeout(timer);
+    window.removeEventListener('afterprint', cleanup);
+    if (cleanupPrint === cleanup) cleanupPrint = null;
+  };
+  cleanupPrint = cleanup;
+  window.addEventListener('afterprint', cleanup, { once: true });
+  const timer = setTimeout(cleanup, 60000);
 
   // Deterministic font and rendering readiness safeguard
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
@@ -1004,18 +1040,5 @@ export async function printCurrentView(title, content, options = {}) {
   }
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 120)));
 
-  // Trigger the print dialog!
-  window.print();
-
-  // Cleanup after printing using afterprint listener to avoid premature removal while dialog is open
-  const cleanup = () => {
-    if (document.body.contains(clone)) document.body.removeChild(clone);
-    if (document.head.contains(styleEl)) document.head.removeChild(styleEl);
-    window.removeEventListener('afterprint', cleanup);
-  };
-
-  window.addEventListener('afterprint', cleanup, { once: true });
-  // Fallback safety timeout in case afterprint does not fire in some headless/custom environments
-  setTimeout(cleanup, 60000);
+  if (cleanupPrint === cleanup) window.print();
 }
-

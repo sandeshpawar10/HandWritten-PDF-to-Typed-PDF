@@ -61,3 +61,10 @@ describe('Validation Utility Tests', () => {
     );
   });
 });
+
+test('Base64 padding does not count toward the decoded upload limit', () => {
+  const pdf = Buffer.alloc(LIMITS.MAX_FILE_SIZE_BYTES);
+  pdf.write('%PDF-1.7');
+  const payload = 'data:application/pdf;base64,' + pdf.toString('base64');
+  assert.equal(parseBase64Payload(payload).buffer.length, pdf.length);
+});

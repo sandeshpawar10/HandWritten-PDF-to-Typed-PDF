@@ -43,6 +43,7 @@ const toastStore = {
 
 // Toast API
 export const toast = {
+  clear() { toastStore.toasts = []; },
   success: (message, options = {}) =>
     toastStore.add({ type: 'success', message, ...options }),
 

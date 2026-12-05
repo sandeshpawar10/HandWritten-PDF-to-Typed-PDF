@@ -1,4 +1,7 @@
 {
+  "firestore": [
+    { "database": "ai-studio-fe552093-8c82-47e6-a2b2-a17b5ade06ee", "rules": "firestore.rules" }
+  ],
   "hosting": {
     "site": "typed-doc",
     "public": "dist",

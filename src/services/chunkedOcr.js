@@ -15,8 +15,19 @@ const WARN_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 // consider connection stalled. Heartbeats are sent every 15s from server.
 const INACTIVITY_TIMEOUT_MS = 180000; // 3 minutes
 
-function sleep(ms) {
-  return new Promise(r => setTimeout(r, ms));
+function sleep(ms, signal) {
+  return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
+    const abort = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', abort, { once: true });
+  });
 }
 
 /**
@@ -28,6 +39,7 @@ function sleep(ms) {
  */
 export async function convertToFormattedDocumentChunked(file, onProgress, externalSignal) {
   // File size validation
+  const owner = auth.currentUser;
   if (file.size > MAX_FILE_SIZE) {
     throw new Error(
       `File size ${(file.size / 1024 / 1024).toFixed(1)} MB exceeds maximum limit of 25 MB. ` +
@@ -59,19 +71,8 @@ export async function convertToFormattedDocumentChunked(file, onProgress, extern
     : `data:${file.type};base64,${base64}`;
 
   // Get Firebase ID token
-  if (!auth.currentUser) {
+  if (!owner) {
     throw new Error("Must be logged in to process documents.");
-  }
-
-  // Track cancellation source
-  let isCancelledByUser = false;
-  if (externalSignal) {
-    if (externalSignal.aborted) {
-      throw new Error("Conversion cancelled by user.");
-    }
-    externalSignal.addEventListener('abort', () => {
-      isCancelledByUser = true;
-    }, { once: true });
   }
 
   let lastProgress = { current: 0, total: 0, percent: 0, message: '' };
@@ -82,9 +83,10 @@ export async function convertToFormattedDocumentChunked(file, onProgress, extern
 
   const MAX_RECONNECTS = 3;
   let finalResult = null;
+  let rateWaits = 0;
 
   for (let attempt = 0; attempt <= MAX_RECONNECTS; attempt++) {
-    if (isCancelledByUser || externalSignal?.aborted) {
+    if (externalSignal?.aborted) {
       throw new Error("Conversion cancelled by user.");
     }
 
@@ -94,10 +96,12 @@ export async function convertToFormattedDocumentChunked(file, onProgress, extern
         message: `Connection refreshed. Resuming from saved pages (attempt ${attempt}/${MAX_RECONNECTS})...`
       });
       const backoffMs = Math.min(2000 * Math.pow(2, attempt - 1), 15000);
-      await sleep(backoffMs);
+      await sleep(backoffMs, externalSignal);
     }
 
-    const token = await auth.currentUser.getIdToken();
+    const token = await owner.getIdToken();
+    if (auth.currentUser?.uid !== owner.uid) throw new Error('Account changed. Upload cancelled.');
+    externalSignal?.throwIfAborted();
     const controller = new AbortController();
 
     let isTimedOutDueToInactivity = false;
@@ -115,7 +119,6 @@ export async function convertToFormattedDocumentChunked(file, onProgress, extern
     }
 
     const onExternalAbort = () => {
-      isCancelledByUser = true;
       clearTimeout(inactivityTimer);
       controller.abort();
     };
@@ -141,11 +144,13 @@ export async function convertToFormattedDocumentChunked(file, onProgress, extern
 
       if (!res.ok) {
         clearTimeout(inactivityTimer);
+        let retryAfter = Number(res.headers.get('Retry-After'));
         let errorMsg = `HTTP ${res.status}`;
         try {
           const text = await res.text();
           try {
             const json = JSON.parse(text);
+            retryAfter ||= Number(json.retryAfter);
             errorMsg = json.error || json.message || errorMsg;
           } catch {
             if (text && text.trim().length > 0 && text.length < 300) {
@@ -156,6 +161,16 @@ export async function convertToFormattedDocumentChunked(file, onProgress, extern
           // ignore read error
         }
 
+        if (res.status === 429 && rateWaits < 3) {
+          rateWaits++;
+          const seconds = Math.min(300, Math.max(1, retryAfter || 300));
+          const waitMs = seconds * 1000 + 250;
+          onProgress?.({ ...lastProgress, waitMs, message: `Request limit reached. Retrying in ${seconds} seconds.` });
+          await sleep(waitMs, externalSignal);
+          onProgress?.({ ...lastProgress, message: 'Retrying upload…' });
+          attempt--;
+          continue;
+        }
         if ([502, 503, 504].includes(res.status) && attempt < MAX_RECONNECTS) {
           console.warn(`Server busy (${res.status}), resuming...`);
           continue;
@@ -244,7 +259,7 @@ export async function convertToFormattedDocumentChunked(file, onProgress, extern
     } catch (error) {
       clearTimeout(inactivityTimer);
 
-      if (isCancelledByUser || externalSignal?.aborted) {
+      if (externalSignal?.aborted) {
         throw new Error("Conversion cancelled by user.");
       }
 
@@ -273,6 +288,9 @@ export async function convertToFormattedDocumentChunked(file, onProgress, extern
     throw new Error('Connection interrupted. Click Retry to resume from saved pages.');
   }
 
+  if (finalResult.pages_processed < finalResult.total_pages) {
+    throw new Error('Some pages are missing. Retry the conversion.');
+  }
   if (!finalResult.text || finalResult.text.trim().length === 0) {
     throw new Error("No text could be extracted from the document.");
   }
@@ -378,7 +396,7 @@ export async function convertWithFallback(file, onProgress, externalSignal) {
         percent: 5,
         message: 'Server unreachable. Switching to in-browser OCR engine...'
       });
-      const clientResult = await clientSideOcr(file, onProgress);
+      const clientResult = await clientSideOcr(file, onProgress, externalSignal);
       return {
         text: clientResult.text,
         formattedPdf: null,

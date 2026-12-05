@@ -1,3 +1,4 @@
+import { exportServerPdf } from '../services/export';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { FileText, Download, Eye, X, BookOpen } from 'lucide-react';
@@ -25,7 +26,7 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
 
   const handleDownloadPdf = () => {
     if (!formattedPdf) {
-      toast.error('PDF is not available for this document.');
+      exportServerPdf(filename, content).catch(error => toast.error(error.message));
       return;
     }
     const safeName = filename ? filename.replace(/\.[^/.]+$/, '') + '_formatted.pdf' : 'document_formatted.pdf';
@@ -127,13 +128,13 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
             {/* Download Buttons */}
             <button
               onClick={handleDownloadPdf}
-              disabled={!formattedPdf}
+              disabled={!formattedPdf && !content}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs active:scale-95 ${
-                formattedPdf
+                formattedPdf || content
                   ? 'bg-blue-600 text-white hover:bg-blue-700'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed'
               }`}
-              title={formattedPdf ? 'Download Formatted PDF' : 'PDF not generated'}
+              title={formattedPdf ? 'Download Formatted PDF' : 'Save as PDF'}
             >
               <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span className="hidden sm:inline">Download PDF</span>

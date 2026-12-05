@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
+import { resetExports } from './services/export';
+import { UploadQueue } from './services/uploadQueue';
+import React, { useState, useEffect, useLayoutEffect, useMemo, lazy, Suspense } from 'react';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import {
   Plus, LogOut, Search, Files, Sparkles, User, ArrowRight,
   AlertTriangle, X, Menu, Table2, Zap, Shield,
-  LayoutDashboard, BookOpen, HelpCircle
+  LayoutDashboard, HelpCircle
 } from 'lucide-react';
 import { auth, signInWithGoogle, logOut } from './lib/firebase';
 import { subscribeToDocuments, createDocument, subscribeToVersions } from './services/documents';
@@ -14,7 +16,7 @@ import { Editor } from './components/Editor';
 import { OfflineBanner } from './components/OfflineBanner';
 import { ToastContainer, toast } from './components/Toast';
 import { NotificationBell, FAQDrawer, AnimatedCounter } from './components/rare';
-import { setNotificationUserId } from './lib/notifications';
+import { addNotification, setNotificationUserId } from './lib/notifications';
 
 // Lazy-load FormattedDocumentViewer to keep initial bundle size lean
 const FormattedDocumentViewer = lazy(() => import('./components/FormattedDocumentViewer'));
@@ -22,16 +24,17 @@ const FormattedDocumentViewer = lazy(() => import('./components/FormattedDocumen
 import { cn } from './lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { TypedDocOpeningAnimation, OPENING_SEEN_KEY } from './components/brand/TypedDocOpeningAnimation';
-import { TypedDocMark } from './components/brand/TypedDocMark';
-import { TypedDocLogo } from './components/brand/TypedDocLogo';
 
 // Issue #18: Extract magic numbers to named constants
 const SEARCH_DEBOUNCE_MS = 300;
-const JOB_DELAY_MS = 2000; // Delay between processing multiple files
 const SEARCH_MIN_LENGTH = 3; // Minimum search query length for content search
 
 export default function App() {
   const [user, loading, authErrorFromHook] = useAuthState(auth);
+  return <Workspace key={user ? 'user:' + user.uid : 'signed-out'} user={user} loading={loading} authErrorFromHook={authErrorFromHook} />;
+}
+
+function Workspace({ user, loading, authErrorFromHook }) {
   const [showOpening, setShowOpening] = useState(() => {
     try {
       return !sessionStorage.getItem(OPENING_SEEN_KEY);
@@ -43,6 +46,7 @@ export default function App() {
   const [docsLoading, setDocsLoading] = useState(true);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [versions, setVersions] = useState([]);
+  const [dirtyEditor, setDirtyEditor] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -51,7 +55,6 @@ export default function App() {
   const [mobileSidebar, setMobileSidebar] = useState(false);
   const [authError, setAuthError] = useState(null);
   const [formattedDocument, setFormattedDocument] = useState(null);
-  const [processingProgress, setProcessingProgress] = useState(null);
   const [showFaq, setShowFaq] = useState(false);
 
   const displayedAuthError = authError || authErrorFromHook?.message;
@@ -72,8 +75,9 @@ export default function App() {
     }
   };
 
+  useLayoutEffect(() => { setNotificationUserId(user?.uid || null); }, [user]);
+
   useEffect(() => {
-    setNotificationUserId(user?.uid || null);
     if (user) {
       setDocsLoading(true);
       const unsubscribe = subscribeToDocuments(
@@ -101,134 +105,55 @@ export default function App() {
     }
   }, [selectedDoc, user]);
 
-  const abortControllersRef = useRef({});
+  const uid = user?.uid;
+  const queue = useMemo(() => new UploadQueue((file, progress, signal) => {
+    if (auth.currentUser?.uid !== uid) throw new Error('Account changed.');
+    return convertWithFallback(file, progress, signal);
+  }, job => {
+    if (auth.currentUser?.uid !== uid) throw new Error('Account changed.');
+    const title = job.file.name.replace(/\.[^/.]+$/, '');
+    return createDocument(uid, title, job.content, job.file.name, job.id);
+  }, setJobs, job => {
+    if (auth.currentUser?.uid !== uid) return;
+    addNotification({
+      title: job.error ? 'Processing failed' : 'Document saved',
+      message: job.error ? job.file.name + ' — ' + job.error : job.file.name,
+      type: job.error ? 'error' : 'success',
+      docId: job.id
+    });
+  }), [uid]);
 
-  const processJob = async (job) => {
-    const controller = new AbortController();
-    abortControllersRef.current[job.id] = controller;
+  useLayoutEffect(() => () => {
+    queue.dispose();
+    resetExports();
+    toast.clear();
+  }, [queue]);
 
-    setJobs(prev => prev.map(j => j.id === job.id ? {
-      ...j,
-      status: 'converting',
-      error: undefined,
-      progressMessage: 'Starting conversion...'
-    } : j));
+  const unsaved = dirtyEditor || jobs.some(job =>
+    job.status !== 'completed' && (job.status !== 'failed' || job.content)
+  );
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = event => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
 
-    try {
-      const result = await convertWithFallback(job.file, (progress) => {
-        if (controller.signal.aborted) return;
-        setProcessingProgress({
-          jobId: job.id,
-          ...progress
-        });
-        setJobs(prev => prev.map(j => j.id === job.id ? {
-          ...j,
-          status: 'converting',
-          progressMessage: progress.message
-        } : j));
-      }, controller.signal);
-
-      if (controller.signal.aborted) return;
-
-      setProcessingProgress(prev => prev?.jobId === job.id ? { ...prev, percent: 100, message: 'Complete!' } : null);
-      setTimeout(() => setProcessingProgress(prev => prev?.jobId === job.id ? null : prev), 1500);
-
-      if (!result.text || result.text.trim().length === 0) throw new Error('No text extracted.');
-
-      const title = job.file.name.replace(/\.[^/.]+$/, "");
-      await createDocument(user.uid, title, result.text, job.file.name);
-
-      setJobs(prev => prev.map(j => j.id === job.id ? {
-        ...j,
-        status: 'completed',
-        content: result.text,
-        formattedPdf: result.formattedPdf,
-        formattedDocx: result.formattedDocx,
-        totalPages: result.totalPages,
-        pagesProcessed: result.pagesProcessed,
-        clientSide: result.clientSide,
-        pdfSource: result.pdfSource || (result.formattedPdf ? 'server-pdf' : 'unavailable'),
-        error: undefined,
-        progressMessage: undefined
-      } : j));
-
-      if (result.formattedPdf || result.formattedDocx) {
-        setFormattedDocument({
-          pdf: result.formattedPdf,
-          docx: result.formattedDocx,
-          filename: job.file.name,
-          content: result.text
-        });
-      }
-
-      if (result.clientSide) {
-        toast.info('OCR completed in browser mode. Server-formatted PDF is unavailable. Please retry with a stable connection.');
-      } else {
-        toast.success(`✨ Document formatted successfully! (${result.pagesProcessed || 1} pages processed)`);
-      }
-
-    } catch (err) {
-      if (controller.signal.aborted || err?.name === 'AbortError') {
-        console.log(`Job ${job.id} was aborted by user.`);
-        return;
-      }
-      console.error(`Job ${job.id} failed:`, err);
-      setProcessingProgress(prev => prev?.jobId === job.id ? null : prev);
-      const errorMessage = err?.message || 'Processing failed. Please try again.';
-      setJobs(prev => prev.map(j => j.id === job.id ? { ...j, status: 'failed', error: errorMessage } : j));
-      toast.error(errorMessage);
-    } finally {
-      delete abortControllersRef.current[job.id];
-    }
+  const handleSignOut = () => {
+    if (unsaved && !window.confirm('Unsaved edits or unfinished uploads may be lost. Sign out anyway?')) return;
+    logOut().catch(error => toast.error(error.message));
   };
 
-  const handleFilesAdded = async (files) => {
+  const handleFilesAdded = files => {
     setGlobalError(null);
-    const newJobs = files.map(file => ({
-      file,
-      id: Math.random().toString(36).substring(2, 11),
-      status: 'pending'
-    }));
-    setJobs(prev => [...prev, ...newJobs]);
     setView('upload');
     setMobileSidebar(false);
-
-    for (let idx = 0; idx < newJobs.length; idx++) {
-      const job = newJobs[idx];
-      if (idx > 0) await new Promise(r => setTimeout(r, JOB_DELAY_MS));
-      await processJob(job);
-    }
+    queue.add(files);
   };
 
-  const handleRemoveJob = (jobId) => {
-    if (abortControllersRef.current[jobId]) {
-      try {
-        abortControllersRef.current[jobId].abort();
-      } catch {
-        // ignore
-      }
-      delete abortControllersRef.current[jobId];
-    }
-    setJobs(prev => prev.filter(j => j.id !== jobId));
-    setProcessingProgress(prev => prev?.jobId === jobId ? null : prev);
-    toast.info('Item removed');
-  };
-
-  const handleRetryJob = async (jobId) => {
-    const jobToRetry = jobs.find(j => j.id === jobId);
-    if (!jobToRetry) return;
-
-    if (abortControllersRef.current[jobId]) {
-      try {
-        abortControllersRef.current[jobId].abort();
-      } catch {
-        // ignore
-      }
-      delete abortControllersRef.current[jobId];
-    }
-
-    await processJob(jobToRetry);
-  };
 
   // Debounce search input
   useEffect(() => {
@@ -499,7 +424,7 @@ export default function App() {
             userId={user?.uid}
             onSelectDoc={id => {
               const d = documents.find(doc => doc.id === id);
-              if (d) { setSelectedDoc(d); setView('edit'); }
+              if (d && !d.deleting) { setVersions([]); setSelectedDoc(d); setView('edit'); }
             }}
           />
           <button onClick={() => setMobileSidebar(false)} className="p-2 rounded-xl bg-white/80 border border-[#E8DFD0] shadow-sm md:hidden text-[#3D2E1C] hover:bg-white hover:scale-105 transition-all magnetic">
@@ -549,7 +474,7 @@ export default function App() {
               <p className="text-[12px] text-[#8C7B6B] truncate">{user.email}</p>
             </div>
           </div>
-          <button onClick={logOut} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-bold text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8]/50 border border-transparent hover:border-[#E8DFD0] transition-all magnetic" aria-label="Sign out of your account">
+          <button onClick={handleSignOut} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-bold text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8]/50 border border-transparent hover:border-[#E8DFD0] transition-all magnetic" aria-label="Sign out of your account">
             <LogOut className="w-4 h-4" aria-hidden="true" /> Sign out
           </button>
         </motion.div>
@@ -591,7 +516,7 @@ export default function App() {
         <AnimatePresence mode="wait">
           {view === 'edit' && selectedDoc ? (
             <motion.div key="editor" initial={{opacity:0, scale:0.98}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:1.02}} className="h-screen">
-              <Editor doc={selectedDoc} onBack={() => setView('list')} versions={versions} />
+              <Editor onDirtyChange={setDirtyEditor} key={selectedDoc.id} doc={selectedDoc} onBack={() => setView('list')} versions={versions} />
             </motion.div>
           ) : (
             <motion.div key="main" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="flex-1 overflow-y-auto">
@@ -638,7 +563,7 @@ export default function App() {
                       <DocumentList
                         documents={filteredDocuments}
                         loading={docsLoading}
-                        onSelect={doc => { setSelectedDoc(doc); setView('edit'); }}
+                        onSelect={doc => { setVersions([]); setSelectedDoc(doc); setView('edit'); }}
                         onUploadClick={() => setView('upload')}
                       />
                     </motion.div>
@@ -647,9 +572,12 @@ export default function App() {
                       <FileUpload
                         onFilesAdded={handleFilesAdded}
                         jobs={jobs}
-                        onRemoveJob={handleRemoveJob}
-                        onRetryJob={handleRetryJob}
-                        processingProgress={processingProgress}
+                        onRemoveJob={id => queue.remove(id)}
+                        onRetryJob={id => queue.retry(id)}
+                        onPreview={job => setFormattedDocument({
+                          pdf: job.formattedPdf, docx: job.formattedDocx,
+                          filename: job.file.name, content: job.content
+                        })}
                       />
                       {jobs.some(j => j.status === 'completed') && (
                         <div className="mt-12 flex justify-center">

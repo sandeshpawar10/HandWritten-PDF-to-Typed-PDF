@@ -31,7 +31,9 @@ export const handleChunkedOcr = async (req, res) => {
 
   // Track client disconnection
   let clientDisconnected = false;
-  req.on('close', () => {
+  const controller = new AbortController();
+  res.once('close', () => {
+    controller.abort();
     clientDisconnected = true;
     clearInterval(heartbeat);
   });
@@ -40,7 +42,7 @@ export const handleChunkedOcr = async (req, res) => {
     const data = await runGeminiOCR(req.body, (progress) => {
       // Stream progress to client via SSE
       sendSse(`data: ${JSON.stringify({ type: 'progress', ...progress })}\n\n`);
-    });
+    }, controller.signal, req.user?.uid);
 
     console.log('Chunked OCR processing successful:', {
       textLength: data.text?.length,

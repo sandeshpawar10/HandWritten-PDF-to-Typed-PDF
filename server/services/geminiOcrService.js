@@ -1,3 +1,4 @@
+import os from 'node:os';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -10,12 +11,14 @@ import { parseBase64Payload, LIMITS } from '../utils/validation.js';
 import { markdownToAst } from './ocrAst.js';
 import { verifyPageAst } from './ocrVerifier.js';
 
-const OCR_PROMPT_VERSION = 'v2.2_diagram_budget';
+const OCR_PROMPT_VERSION = 'v2.3_complete_pages';
 
 /**
  * Persistent content-addressed and atomic page cache.
  */
-const CACHE_DIR = path.join(process.cwd(), '.ocr_cache');
+const CACHE_DIR = process.env.NODE_TEST_CONTEXT
+  ? fs.mkdtempSync(path.join(os.tmpdir(), 'typeddoc-cache-'))
+  : path.join(process.cwd(), '.ocr_cache');
 try {
   if (!fs.existsSync(CACHE_DIR)) {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
@@ -25,6 +28,39 @@ try {
 }
 
 const pageMemoryCache = new Map();
+const CACHE_TTL = 24 * 60 * 60 * 1000;
+const MAX_CACHED_PAGES = 500;
+let writesSinceCleanup = 0;
+
+function pruneCache() {
+  const cutoff = Date.now() - CACHE_TTL;
+  for (const [key, entry] of pageMemoryCache) {
+    if (entry.time <= cutoff) pageMemoryCache.delete(key);
+  }
+  try {
+    const entries = fs.readdirSync(CACHE_DIR)
+      .filter(name => /^[a-f0-9]{64}\.json$/.test(name))
+      .map(name => ({ name, time: fs.statSync(path.join(CACHE_DIR, name)).mtimeMs }))
+      .sort((a, b) => b.time - a.time);
+    entries.forEach(({ name, time }, index) => {
+      if (time <= cutoff || index >= MAX_CACHED_PAGES) {
+        fs.unlinkSync(path.join(CACHE_DIR, name));
+        pageMemoryCache.delete(name.slice(0, -5));
+      }
+    });
+  } catch (error) {
+    console.warn('Cache cleanup failed:', error.message);
+  }
+}
+
+setInterval(pruneCache, 60 * 60 * 1000).unref();
+
+function remember(key, text, time) {
+  if (pageMemoryCache.size >= MAX_CACHED_PAGES) {
+    pageMemoryCache.delete(pageMemoryCache.keys().next().value);
+  }
+  pageMemoryCache.set(key, { text, time });
+}
 
 /**
  * Generate SHA-256 content-addressed cache key.
@@ -41,15 +77,14 @@ export function computePageCacheKey(sourceBuffer, pageNum, promptVersion = OCR_P
  * Read cached page from memory or disk.
  */
 function getCachedPage(cacheKey) {
-  if (pageMemoryCache.has(cacheKey)) {
-    return pageMemoryCache.get(cacheKey);
-  }
+  const cached = pageMemoryCache.get(cacheKey);
+  if (cached && cached.time > Date.now() - CACHE_TTL) return cached.text;
   try {
     const filePath = path.join(CACHE_DIR, `${cacheKey}.json`);
     if (fs.existsSync(filePath)) {
       const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      if (data && data.text) {
-        pageMemoryCache.set(cacheKey, data.text);
+      if (data?.text && Date.parse(data.savedAt) > Date.now() - CACHE_TTL) {
+        remember(cacheKey, data.text, Date.parse(data.savedAt));
         return data.text;
       }
     }
@@ -63,7 +98,7 @@ function getCachedPage(cacheKey) {
  * Atomically save page to memory and disk (write to temp file then rename).
  */
 function saveCachedPage(cacheKey, text, pageAst = null) {
-  pageMemoryCache.set(cacheKey, text);
+  remember(cacheKey, text, Date.now());
   try {
     const payload = JSON.stringify({
       cacheKey,
@@ -75,6 +110,7 @@ function saveCachedPage(cacheKey, text, pageAst = null) {
     const targetFile = path.join(CACHE_DIR, `${cacheKey}.json`);
     fs.writeFileSync(tempFile, payload, 'utf8');
     fs.renameSync(tempFile, targetFile);
+    if (writesSinceCleanup++ % 25 === 0) pruneCache();
   } catch (e) {
     console.warn(`Failed to persist cache for ${cacheKey}:`, e.message);
   }
@@ -176,7 +212,9 @@ export function getApiKeys() {
  * @param {Function} onProgress - Progress callback function (current, total, percent, message)
  * @returns {Promise<Object>} - Formatted result with text, pdf, docx, page counts
  */
-export async function runGeminiOCR(body, onProgress) {
+export async function runGeminiOCR(body, onProgress, signal, userId = '') {
+  signal?.throwIfAborted();
+  const cacheScope = JSON.stringify([OCR_PROMPT_VERSION, userId]);
   const apiKeys = getApiKeys();
 
   if (apiKeys.length === 0) {
@@ -215,16 +253,23 @@ export async function runGeminiOCR(body, onProgress) {
   if (isPdf) {
     console.log('Loading PDF document with pdf-lib...');
     let pdfDoc;
+    let totalPages;
     try {
-      pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      pdfDoc = await PDFDocument.load(buffer, { throwOnInvalidObject: true });
+      totalPages = pdfDoc.getPageCount();
     } catch (pdfErr) {
       throw {
         status: 422,
-        data: { error: `Failed to parse PDF document: ${pdfErr.message}`, type: 'INVALID_PDF' }
+        data: {
+          error: /encrypt/i.test(pdfErr.message)
+            ? 'This PDF is password-protected. Upload an unlocked copy.'
+            : 'This PDF is damaged or unreadable. Export a fresh copy and try again.',
+          type: 'INVALID_PDF'
+        }
       };
     }
 
-    const totalPages = pdfDoc.getPageCount();
+    signal?.throwIfAborted();
     console.log(`PDF loaded successfully. Total pages: ${totalPages}`);
 
     if (totalPages === 0) {
@@ -257,7 +302,7 @@ export async function runGeminiOCR(body, onProgress) {
 
     for (let i = 0; i < totalPages; i++) {
       const pageNum = i + 1;
-      const cacheKey = computePageCacheKey(buffer, pageNum);
+      const cacheKey = computePageCacheKey(buffer, pageNum, cacheScope);
       const cached = getCachedPage(cacheKey);
       if (cached) {
         results[i] = cached;
@@ -314,11 +359,14 @@ export async function runGeminiOCR(body, onProgress) {
 
       let queueIndex = 0;
 
+      const workers = new AbortController();
+      const workerSignal = signal ? AbortSignal.any([signal, workers.signal]) : workers.signal;
       async function worker(workerId) {
         while (queueIndex < pagesToProcess.length) {
+          workerSignal.throwIfAborted();
           const i = pagesToProcess[queueIndex++];
           const pageNum = i + 1;
-          const cacheKey = computePageCacheKey(buffer, pageNum);
+          const cacheKey = computePageCacheKey(buffer, pageNum, cacheScope);
 
           console.log(`[Worker ${workerId}] Processing page ${pageNum}/${totalPages}...`);
 
@@ -334,6 +382,7 @@ export async function runGeminiOCR(body, onProgress) {
 
           try {
             const { text: pageText, model: usedModel } = await transcribePage({
+              signal: workerSignal,
               apiKeys,
               mimeType: 'application/pdf',
               base64Data: singlePageBase64,
@@ -379,7 +428,11 @@ export async function runGeminiOCR(body, onProgress) {
         workerPromises.push(worker(w + 1));
       }
 
-      await Promise.all(workerPromises);
+      try {
+        await Promise.all(workerPromises);
+      } finally {
+        workers.abort();
+      }
     }
 
     onProgress?.({
@@ -390,6 +443,7 @@ export async function runGeminiOCR(body, onProgress) {
       message: 'Generating formatted PDF and Word documents...'
     });
 
+    signal?.throwIfAborted();
     const fullMarkdown = results.join('\n\n');
 
     // Generate formatted Word document (DOCX)
@@ -457,7 +511,7 @@ export async function runGeminiOCR(body, onProgress) {
   } else {
     // Single image processing
     console.log(`Processing single image (${mimeType})...`);
-    const imageCacheKey = computePageCacheKey(buffer, 1);
+    const imageCacheKey = computePageCacheKey(buffer, 1, cacheScope);
     const cachedImage = getCachedPage(imageCacheKey);
 
     if (cachedImage) {
@@ -515,6 +569,7 @@ export async function runGeminiOCR(body, onProgress) {
     });
 
     const { text: pageText, model: usedModel } = await transcribePage({
+      signal,
       apiKeys,
       mimeType,
       base64Data: buffer.toString('base64'),

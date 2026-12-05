@@ -145,7 +145,7 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
               animate={{opacity:1, y:0, scale: 1}}
               transition={{delay: i * 0.05, ease:[0.16,1,0.3,1], duration: 0.5}}
               whileHover={{ y: -4, scale: 1.02 }}
-              onClick={() => onSelect(doc)}
+              onClick={() => { if (!doc.deleting) onSelect(doc); }}
               className="glass-card cursor-pointer p-6 group relative"
             >
               {/* Gradient overlay on hover */}
@@ -174,6 +174,7 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
 
                 <h4 className="font-serif font-black text-xl text-[#3D2E1C] mb-3 truncate pr-2 group-hover:text-[#8B5E3C] transition-colors">
                   {doc.title || 'Untitled Document'}
+                  {doc.deleting && <span className="block text-sm">Deletion pending. Retry Delete if interrupted.</span>}
                 </h4>
 
                 <p className="text-[13px] text-[#8C7B6B] line-clamp-2 leading-relaxed mb-6 font-medium group-hover:text-[#6B5D4F] transition-colors">

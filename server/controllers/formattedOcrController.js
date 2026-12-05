@@ -8,7 +8,9 @@ export const handleFormattedOcr = async (req, res) => {
       userId: req.user?.uid
     });
 
-    const data = await runGeminiOCR(req.body);
+    const controller = new AbortController();
+    res.once('close', () => controller.abort());
+    const data = await runGeminiOCR(req.body, undefined, controller.signal, req.user?.uid);
 
     console.log('Gemini Formatted OCR processing successful:', {
       textLength: data.text?.length,

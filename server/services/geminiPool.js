@@ -456,7 +456,7 @@ export async function transcribePage({
     if (finish === 'MAX_TOKENS') {
       if (++continuations > MAX_CONTINUATIONS) {
         console.warn(`Page ${pageNum} reached continuation limit.`);
-        return { text: cleanMarkdown(assembled), warnings: ['max_continuations_reached'], model };
+        throw new OcrError('Incomplete transcription. Split this page and retry.', 'TRUNCATED');
       }
       console.warn(`Page ${pageNum} hit MAX_TOKENS, requesting continuation #${continuations}...`);
       onStatus?.(`Page ${pageNum}: long page detected, fetching remaining math/content (part ${continuations + 1})...`);

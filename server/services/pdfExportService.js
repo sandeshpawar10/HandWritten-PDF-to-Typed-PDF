@@ -256,7 +256,7 @@ export function sanitizeTextForPdf(text) {
   let replaced = str.replace(TRANSLITERATION_REGEX, match => TRANSLITERATION_MAP[match]);
 
   try {
-    replaced = replaced.normalize('NFKD');
+    replaced = replaced.normalize('NFC');
   } catch {
     // ignore
   }

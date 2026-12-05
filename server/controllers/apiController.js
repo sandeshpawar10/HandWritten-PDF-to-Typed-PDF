@@ -9,7 +9,9 @@ export const handleOcr = async (req, res) => {
       userId: req.user?.uid
     });
 
-    const data = await runGeminiOCR(req.body);
+    const controller = new AbortController();
+    res.once('close', () => controller.abort());
+    const data = await runGeminiOCR(req.body, undefined, controller.signal, req.user?.uid);
 
     console.log('Gemini OCR processing successful:', {
       totalPages: data.total_pages,
@@ -42,6 +44,7 @@ export const handleOcr = async (req, res) => {
 
 export const handleClearCache = async (req, res) => {
   try {
+    if (req.user?.admin !== true) return res.status(403).json({ error: 'Administrator access required.' });
     const result = clearOcrCache();
     res.json(result);
   } catch (err) {
