@@ -1,7 +1,8 @@
+import { Panel } from './Panel';
 import { exportServerPdf } from '../services/export';
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { memo, useState, useMemo, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { FileText, Download, Eye, X, BookOpen } from 'lucide-react';
+import { FileText, Download, X, BookOpen } from 'lucide-react';
 import { downloadBase64File } from '../services/formattedOcr';
 import { MarkdownPreview } from './MarkdownPreview';
 import { toast } from './Toast';
@@ -15,14 +16,6 @@ import { RailTOC } from './rare';
 export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content = '', filename = 'document.pdf', onClose }) {
   const [activeTab, setActiveTab] = useState(formattedPdf ? 'pdf' : 'markdown');
   const markdownScrollRef = useRef(null);
-
-  useEffect(() => {
-    const handleEsc = (e) => {
-      if (e.key === 'Escape') onClose?.();
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, [onClose]);
 
   const handleDownloadPdf = () => {
     if (!formattedPdf) {
@@ -71,28 +64,19 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
   }, [pdfUrl]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-doc-title"
-    >
-      <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[95vh] sm:h-[90vh] flex flex-col overflow-hidden"
-        onClick={e => e.stopPropagation()}
-      >
+    <Panel open label="Formatted Document" position="viewer" onClose={onClose}>
+      <div className="viewer-body flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-3 sm:p-4 border-b border-gray-200 gap-2 shrink-0">
+        <div className="flex items-center viewer-actions justify-between p-3 sm:p-4 border-b border-gray-200 gap-2 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
-              <FileText className="w-5 h-5 text-blue-600" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFF8EE] border border-blue-100 flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5 text-[#8B5E3C]" />
             </div>
             <div className="min-w-0">
               <h3 id="modal-doc-title" className="text-sm sm:text-base font-bold text-gray-900 truncate">
                 Formatted Document
               </h3>
-              <p className="text-xs text-gray-500 truncate max-w-[140px] sm:max-w-xs">
+              <p className="filename text-xs text-[#6B5D4F]">
                 {filename || 'document.pdf'}
               </p>
             </div>
@@ -102,8 +86,8 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
           <div className="flex items-center bg-gray-100 p-1 rounded-xl">
             <button
               onClick={() => setActiveTab('pdf')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTab === 'pdf' ? 'bg-white text-blue-600 shadow-xs' : 'text-gray-600 hover:text-gray-900'
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === 'pdf' ? 'bg-white text-[#8B5E3C] shadow-xs' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               <span className="flex items-center gap-1.5">
@@ -113,8 +97,8 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
             </button>
             <button
               onClick={() => setActiveTab('markdown')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeTab === 'markdown' ? 'bg-white text-blue-600 shadow-xs' : 'text-gray-600 hover:text-gray-900'
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === 'markdown' ? 'bg-white text-[#8B5E3C] shadow-xs' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               <span className="flex items-center gap-1.5">
@@ -131,7 +115,7 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
               disabled={!formattedPdf && !content}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs active:scale-95 ${
                 formattedPdf || content
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
+                  ? 'bg-[#8B5E3C] text-white hover:bg-[#70482D]'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed'
               }`}
               title={formattedPdf ? 'Download Formatted PDF' : 'Save as PDF'}
@@ -185,7 +169,7 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
                   </p>
                   <button
                     onClick={() => setActiveTab('markdown')}
-                    className="px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl hover:bg-blue-700 transition-colors"
+                    className="px-4 py-2 bg-[#8B5E3C] text-white text-xs font-semibold rounded-xl hover:bg-[#70482D] transition-colors"
                   >
                     Open Reading View
                   </button>
@@ -215,20 +199,8 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
           )}
         </div>
 
-        {/* Footer Info */}
-        <div className="p-2.5 sm:p-3 border-t border-gray-200 bg-gray-50/80 shrink-0">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-gray-600 gap-1 sm:gap-4">
-            <div className="flex items-center gap-2">
-              <Eye className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              <span className="truncate">Formatted with academic layout, math styling, tables, and typography</span>
-            </div>
-            <div className="text-[11px] text-gray-500 shrink-0">
-              TypedDoc Formatted Engine
-            </div>
-          </div>
-        </div>
       </div>
-    </div>
+    </Panel>
   );
 }
 
@@ -240,5 +212,5 @@ FormattedDocumentViewer.propTypes = {
   onClose: PropTypes.func
 };
 
-export default FormattedDocumentViewer;
+export default memo(FormattedDocumentViewer);
 

@@ -68,7 +68,7 @@ export function ToastContainer() {
   }, []);
 
   return (
-    <div className="fixed top-4 right-4 z-[9999] pointer-events-none" aria-live="polite" role="status">
+    <div className="toast-stack fixed top-4 right-4 z-[9999] pointer-events-none" aria-live="polite" role="status">
       <AnimatePresence>
         {toasts.map(toast => (
           <Toast key={toast.id} toast={toast} onDismiss={() => toastStore.remove(toast.id)} />
@@ -110,10 +110,10 @@ function Toast({ toast, onDismiss }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: -20, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 100, scale: 0.95 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: document.documentElement.dataset.input === 'keyboard' ? 0 : 0.12 }}
       className={`mb-3 pointer-events-auto w-96 max-w-full`}
     >
       <div className={`${bgClass} border rounded-2xl shadow-lg backdrop-blur-sm p-4 flex items-start gap-3`}>

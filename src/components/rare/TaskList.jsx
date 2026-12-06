@@ -48,7 +48,7 @@ export function TaskList({
                 type="button"
                 onClick={() => onToggleTask?.(task.id)}
                 className={cn(
-                  "w-full text-left p-2 rounded-xl transition-all flex items-start gap-2.5 group border",
+                  "w-full text-left p-2 rounded-xl transition-colors flex items-start gap-2.5 group border",
                   isDone
                     ? "bg-white/40 border-[#E8DFD0]/40 text-[#8C7B6B]"
                     : "bg-white border-[#E8DFD0] text-[#3D2E1C] hover:border-[#8B5E3C]/30 shadow-2xs"

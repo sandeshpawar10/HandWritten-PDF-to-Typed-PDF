@@ -8,26 +8,6 @@ export function ChunkedProgressBar({ progress }) {
   const startTimeRef = useRef(Date.now());
   const lastCurrentRef = useRef(0);
 
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (!document.getElementById('shimmer-animation')) {
-      const style = document.createElement('style');
-      style.id = 'shimmer-animation';
-      style.textContent = `
-        @media (prefers-reduced-motion: no-preference) {
-          @keyframes shimmer {
-            0% { background-position: -200% 0; }
-            100% { background-position: 200% 0; }
-          }
-          .animate-shimmer {
-            animation: shimmer 2s infinite linear;
-          }
-        }
-      `;
-      document.head.appendChild(style);
-    }
-  }, []);
-
   const safePercent = Number.isFinite(progress?.percent)
     ? Math.min(Math.max(Math.round(progress.percent), 0), 100)
     : 0;
@@ -78,7 +58,7 @@ export function ChunkedProgressBar({ progress }) {
   return (
     <div className="w-full space-y-4" aria-live="polite">
       {/* Rare UI Step Player Timeline */}
-      <div className="px-1 py-1 rounded-2xl bg-white/60 border border-[#E8DFD0]/60">
+      <div className="hidden sm:block px-1 py-1 rounded-2xl bg-white/60 border border-[#E8DFD0]/60">
         <StepPlayer
           activeStepIndex={activeStageIndex}
           isError={progress?.status === 'error'}
@@ -88,36 +68,22 @@ export function ChunkedProgressBar({ progress }) {
       {/* Progress Bar */}
       <div
         className="relative w-full bg-gray-200 rounded-full h-5 overflow-hidden shadow-inner"
-        role="progressbar"
+        role="progressbar" aria-label="Conversion progress"
         aria-valuenow={safePercent}
         aria-valuemin="0"
         aria-valuemax="100"
       >
-        <div
-          className={cn(
-            "absolute inset-0 bg-gradient-to-r from-blue-500 to-blue-600 transition-[width] duration-300 ease-out flex items-center justify-center",
-            visualPercent === 6 && "animate-pulse"
-          )}
-          style={{ width: `${visualPercent}%` }}
-        >
-          {visualPercent > 10 && (
-            <span className="text-[11px] font-bold text-white z-10">
-              {safePercent}%
-            </span>
-          )}
-        </div>
-
-        {safePercent < 100 && (
-          <div
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-shimmer"
-            style={{ backgroundSize: '200% 100%' }}
-          />
-        )}
+        <div className="progress-fill absolute inset-0 origin-left bg-[#8B5E3C]"
+          style={{ transform: 'scaleX(' + visualPercent / 100 + ')' }} />
+        <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 flex items-center px-2 rounded-full bg-[#563920] text-xs tabular-nums font-bold text-white">
+          {safePercent}%
+        </span>
       </div>
 
       {/* Rare UI Inline AI Status & Progress */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <InlineAIStatus
+          className="flex-wrap max-w-full"
           state={aiState}
           detail={
             safeTotal > 0
@@ -129,25 +95,13 @@ export function ChunkedProgressBar({ progress }) {
           timer={estimatedRemainingSec !== null && estimatedRemainingSec > 0 && safePercent < 100 ? estimatedRemainingSec : undefined}
         />
 
-        <div className="flex items-center gap-2">
-          {inFlight > 0 && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-[10px] font-bold tracking-tight animate-pulse">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" />
-              {inFlight} active in parallel
-            </span>
-          )}
-          {safeTotal > 0 && (
-            <span className="text-[11px] text-[#8C7B6B] font-mono font-semibold">
-              {safeCurrent}/{safeTotal}
-            </span>
-          )}
-        </div>
+
       </div>
 
       {/* Detail Message */}
       {message && (
         <div className={cn(
-          "text-[11px] px-3 py-2 rounded-xl border transition-all duration-300 font-medium flex items-center gap-2 break-words leading-relaxed",
+          "text-[11px] px-3 py-2 rounded-xl border transition-colors duration-300 font-medium flex items-center gap-2 break-words leading-relaxed",
           message.includes('Resuming') || message.includes('limit') || message.includes('quota') || message.includes('busy') || message.includes('high demand')
             ? "bg-amber-50 text-amber-900 border-amber-300 shadow-sm"
             : "text-gray-600 bg-gray-50 border-gray-200"

@@ -27,7 +27,7 @@ export function StepPlayer({
 
   return (
     <nav aria-label="Processing workflow stages" className={cn("w-full py-2", className)}>
-      <ol className="flex items-center justify-between w-full relative">
+      <ol className="flex items-start justify-between w-full relative">
         {steps.map((step, idx) => {
           const isCompleted = idx < activeIdx;
           const isCurrent = idx === activeIdx;
@@ -57,7 +57,7 @@ export function StepPlayer({
               {/* Node indicator */}
               <div
                 className={cn(
-                  "relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold transition-all duration-300 border-2 select-none shadow-xs",
+                  "relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold transition-colors duration-300 border-2 select-none shadow-xs",
                   isCompleted && "bg-[#8B5E3C] border-[#8B5E3C] text-white",
                   isCurrent && !isError && "bg-white border-[#8B5E3C] text-[#8B5E3C] ring-4 ring-[#8B5E3C]/15",
                   isCurrent && isError && "bg-red-500 border-red-500 text-white ring-4 ring-red-100",

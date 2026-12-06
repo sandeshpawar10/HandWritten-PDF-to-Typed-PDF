@@ -76,7 +76,7 @@ export function TypedDocOpeningAnimation({ onComplete }) {
           {/* Skip button for keyboard & quick navigation */}
           <button
             onClick={handleFinish}
-            className="absolute top-6 right-6 px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#8C7B6B] hover:text-[#3D2E1C] bg-white/70 hover:bg-white border border-[#E8DFD0] shadow-sm backdrop-blur-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#C4853C] focus:ring-offset-2 z-20 cursor-pointer"
+            className="absolute top-6 right-6 px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#8C7B6B] hover:text-[#3D2E1C] bg-white/70 hover:bg-white border border-[#E8DFD0] shadow-sm backdrop-blur-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#C4853C] focus:ring-offset-2 z-20 cursor-pointer"
           >
             Skip intro <span className="opacity-50 text-[10px] ml-1">(Esc)</span>
           </button>

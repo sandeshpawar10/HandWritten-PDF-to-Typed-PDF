@@ -209,10 +209,10 @@ export async function convertToFormattedDocumentChunked(file, onProgress, extern
                 stage: event.stage || (event.percent >= 90 ? 'formatting' : event.percent >= 75 ? 'verifying' : 'transcribing'),
                 current: event.current_page ?? event.current ?? 0,
                 total: event.total_pages ?? event.total ?? 0,
-                percent: event.percent ?? Math.round(((event.current_page || 0) / (event.total_pages || 1)) * 100),
+                percent: event.percent ?? Math.round(((event.current_page ?? event.current ?? 0) / (event.total_pages || event.total || 1)) * 100),
                 inFlight: event.inFlight ?? 0,
                 activePages: event.activePages || [],
-                message: event.message || `Processing page ${event.current_page || 0} of ${event.total_pages || 0}...`
+                message: event.message || `Processing page ${event.current_page ?? event.current ?? 0} of ${event.total_pages ?? event.total ?? 0}...`
               });
             } else if (event.type === 'result') {
               finalResult = event;

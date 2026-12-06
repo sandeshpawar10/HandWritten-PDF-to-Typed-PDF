@@ -95,7 +95,7 @@ export function RailTOC({
                 type="button"
                 onClick={() => scrollToHeading(item.id)}
                 className={cn(
-                  "w-full text-left py-1.5 px-2 rounded-lg transition-all flex items-center gap-1.5 group",
+                  "w-full text-left py-1.5 px-2 rounded-lg transition-colors flex items-center gap-1.5 group",
                   isActive
                     ? "bg-[#8B5E3C]/10 text-[#8B5E3C] font-bold shadow-2xs"
                     : "text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8]"

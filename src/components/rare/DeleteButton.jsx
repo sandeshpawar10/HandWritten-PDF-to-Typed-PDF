@@ -1,8 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Trash2, Check, X, Loader2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import { useTypedDocMotion } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 /**
@@ -19,7 +17,14 @@ export function DeleteButton({
   const [isConfirming, setIsConfirming] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const timerRef = useRef(null);
-  const { reduce, spring } = useTypedDocMotion();
+
+  const wrapper = useRef(null);
+  const keyboardConfirm = useRef(false);
+  useEffect(() => {
+    if (!keyboardConfirm.current) return;
+    wrapper.current.querySelector('button')?.focus();
+    if (!isConfirming) keyboardConfirm.current = false;
+  }, [isConfirming]);
 
   const clearTimer = () => {
     if (timerRef.current) {
@@ -38,8 +43,10 @@ export function DeleteButton({
     if (isLoading) return;
 
     if (!isConfirming) {
+      keyboardConfirm.current = e.detail === 0;
       setIsConfirming(true);
       clearTimer();
+      if (keyboardConfirm.current) return;
       timerRef.current = setTimeout(() => {
         setIsConfirming(false);
         onCancel?.();
@@ -66,30 +73,26 @@ export function DeleteButton({
 
   return (
     <div
+      ref={wrapper}
+      onKeyDown={e => { if (isConfirming && e.key === "Escape") handleCancel(e); }}
       className={cn("inline-flex items-center relative z-20", className)}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
       onPointerDown={(e) => { e.stopPropagation(); }}
     >
-      <AnimatePresence mode="wait" initial={false}>
+
         {!isConfirming ? (
-          <motion.button
+          <button
             key="idle"
             type="button"
-            whileHover={!reduce ? { scale: 1.08 } : undefined}
-            whileTap={!reduce ? { scale: 0.94 } : undefined}
             onClick={handleClick}
             aria-label={ariaLabel}
             className="p-2 rounded-xl text-[#8C7B6B] hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors shadow-xs"
           >
             <Trash2 className="w-4 h-4" />
-          </motion.button>
+          </button>
         ) : (
-          <motion.div
+          <div
             key="confirming"
-            initial={!reduce ? { scale: 0.9, opacity: 0 } : false}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={!reduce ? { scale: 0.9, opacity: 0 } : false}
-            transition={spring}
             className="flex items-center gap-1 p-1 rounded-xl bg-red-50 border border-red-200 shadow-sm"
           >
             <button
@@ -116,9 +119,9 @@ export function DeleteButton({
             >
               <X className="w-3 h-3" />
             </button>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+
     </div>
   );
 }

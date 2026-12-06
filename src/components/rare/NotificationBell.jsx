@@ -24,7 +24,7 @@ export function NotificationBell({ onSelectDoc, userId, className }) {
   const [notifications, setNotifications] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const popoverRef = useRef(null);
-  const { reduce, spring } = useTypedDocMotion();
+  const { reduce } = useTypedDocMotion();
 
   useEffect(() => {
     const unsubscribe = subscribeNotifications(setNotifications, userId);
@@ -54,7 +54,14 @@ export function NotificationBell({ onSelectDoc, userId, className }) {
   };
 
   return (
-    <div className={cn("relative inline-block", className)} ref={popoverRef}>
+    <div className={cn("inline-block", className)} ref={popoverRef}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && isOpen) {
+          event.preventDefault();
+          setIsOpen(false);
+          popoverRef.current.querySelector('button').focus();
+        }
+      }}>
       {/* Bell Trigger Button */}
       <button
         type="button"
@@ -62,7 +69,7 @@ export function NotificationBell({ onSelectDoc, userId, className }) {
         aria-label={`Notifications, ${unreadCount} unread`}
         aria-expanded={isOpen}
         className={cn(
-          "relative p-2.5 rounded-2xl bg-white/80 border border-[#E8DFD0] hover:bg-white transition-all shadow-xs text-[#3D2E1C]",
+          "relative p-2.5 rounded-2xl bg-white/80 border border-[#E8DFD0] hover:bg-white transition-colors shadow-xs text-[#3D2E1C]",
           isOpen && "ring-2 ring-[#8B5E3C]/20 border-[#8B5E3C]/40"
         )}
       >
@@ -70,7 +77,7 @@ export function NotificationBell({ onSelectDoc, userId, className }) {
 
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#8B5E3C] text-white text-[10px] font-bold flex items-center justify-center shadow-xs"
+            className="absolute top-0 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-[#8B5E3C] text-white text-[10px] font-bold flex items-center justify-center shadow-xs"
           >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
@@ -81,11 +88,11 @@ export function NotificationBell({ onSelectDoc, userId, className }) {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={!reduce ? { opacity: 0, y: 8, scale: 0.96 } : false}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={!reduce ? { opacity: 0, y: 8, scale: 0.96 } : false}
-            transition={spring}
-            className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-[#FFFBF5] border border-[#E8DFD0] shadow-xl z-50 overflow-hidden font-sans text-xs"
+            initial={!reduce ? { opacity: 0 } : false}
+            animate={{ opacity: 1 }}
+            exit={!reduce ? { opacity: 0 } : false}
+            transition={{ duration: document.documentElement.dataset.input === 'keyboard' ? 0 : 0.12 }}
+            className="notification-list absolute inset-x-2 top-full rounded-2xl bg-[#FFFBF5] border border-[#E8DFD0] shadow-xl z-50 overflow-hidden font-sans text-xs"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-3.5 border-b border-[#E8DFD0] bg-white/60">
@@ -155,11 +162,11 @@ export function NotificationBell({ onSelectDoc, userId, className }) {
                         : 'text-[#8B5E3C]';
 
                   return (
-                    <div
+                    <button type="button"
                       key={n.id}
                       onClick={() => handleItemClick(n)}
                       className={cn(
-                        "p-3 transition-colors flex items-start gap-2.5 cursor-pointer",
+                        "w-full text-left p-3 transition-colors flex items-start gap-2.5 cursor-pointer",
                         n.read ? "bg-transparent hover:bg-white/60" : "bg-white hover:bg-white/90"
                       )}
                     >
@@ -186,7 +193,7 @@ export function NotificationBell({ onSelectDoc, userId, className }) {
                       {!n.read && (
                         <div className="w-2 h-2 rounded-full bg-[#8B5E3C] shrink-0 mt-1.5" />
                       )}
-                    </div>
+                    </button>
                   );
                 })
               )}
