@@ -8,7 +8,7 @@ import {
   markAllNotificationsAsRead,
   clearAllNotifications
 } from '../../lib/notifications';
-import { useTypedDocMotion } from '../../lib/motion';
+import { useTypedDocMotion, easeOutCurve, isKeyboardInput } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 function formatRelativeTime(ts) {
@@ -84,18 +84,22 @@ export function NotificationBell({ onSelectDoc, userId, className }) {
         )}
       </button>
 
-      {/* Flyout Popover */}
+      {/* Flyout Popover (anchored to bell trigger at top-right) */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={!reduce ? { opacity: 0 } : false}
-            animate={{ opacity: 1 }}
-            exit={!reduce ? { opacity: 0 } : false}
-            transition={{ duration: document.documentElement.dataset.input === 'keyboard' ? 0 : 0.12 }}
-            className="notification-list absolute inset-x-2 top-full rounded-2xl bg-[#FFFBF5] border border-[#E8DFD0] shadow-xl z-50 overflow-hidden font-sans text-xs"
+            style={{ transformOrigin: 'top right' }}
+            initial={isKeyboardInput() ? false : reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={isKeyboardInput() ? { opacity: 0 } : reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            transition={{
+              duration: isKeyboardInput() ? 0 : reduce ? 0.14 : 0.18,
+              ease: easeOutCurve
+            }}
+            className="notification-list apple-glass-popover absolute inset-x-2 top-full rounded-2xl border border-[#E8DFD0] z-50 overflow-hidden font-sans text-xs"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-3.5 border-b border-[#E8DFD0] bg-white/60">
+            <div className="apple-glass-bar flex items-center justify-between p-3.5 border-b border-[#E8DFD0]">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-[#3D2E1C] text-sm">Notifications</span>
                 {unreadCount > 0 && (

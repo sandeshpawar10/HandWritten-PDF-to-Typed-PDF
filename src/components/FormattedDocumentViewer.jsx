@@ -1,4 +1,5 @@
 import { Panel } from './Panel';
+import { SegmentedControl } from './SegmentedControl';
 import { exportServerPdf } from '../services/export';
 import { memo, useState, useMemo, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
@@ -67,13 +68,13 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
     <Panel open label="Formatted Document" position="viewer" onClose={onClose}>
       <div className="viewer-body flex flex-col">
         {/* Header */}
-        <div className="flex items-center viewer-actions justify-between p-3 sm:p-4 border-b border-gray-200 gap-2 shrink-0">
+        <div className="apple-glass-bar flex items-center viewer-actions justify-between p-3 sm:p-4 border-b border-[#E8DFD0] gap-2 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFF8EE] border border-blue-100 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFF8EE] border border-[#E8DFD0] flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5 text-[#8B5E3C]" />
             </div>
             <div className="min-w-0">
-              <h3 id="modal-doc-title" className="text-sm sm:text-base font-bold text-gray-900 truncate">
+              <h3 id="modal-doc-title" className="text-sm sm:text-base font-bold text-[#3D2E1C] type-heading truncate">
                 Formatted Document
               </h3>
               <p className="filename text-xs text-[#6B5D4F]">
@@ -83,40 +84,42 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
           </div>
 
           {/* Tab Selector */}
-          <div className="flex items-center bg-gray-100 p-1 rounded-xl">
-            <button
-              onClick={() => setActiveTab('pdf')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === 'pdf' ? 'bg-white text-[#8B5E3C] shadow-xs' : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              <span className="flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5" />
-                <span>PDF<span className="hidden sm:inline"> View</span></span>
-              </span>
-            </button>
-            <button
-              onClick={() => setActiveTab('markdown')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === 'markdown' ? 'bg-white text-[#8B5E3C] shadow-xs' : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              <span className="flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Reading<span className="hidden sm:inline"> View</span></span>
-              </span>
-            </button>
-          </div>
+          <SegmentedControl
+            size="sm"
+            ariaLabel="Document view tab"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              {
+                value: 'pdf',
+                icon: FileText,
+                label: (
+                  <>
+                    PDF<span className="hidden sm:inline"> View</span>
+                  </>
+                )
+              },
+              {
+                value: 'markdown',
+                icon: BookOpen,
+                label: (
+                  <>
+                    Reading<span className="hidden sm:inline"> View</span>
+                  </>
+                )
+              }
+            ]}
+          />
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Download Buttons */}
             <button
               onClick={handleDownloadPdf}
               disabled={!formattedPdf && !content}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs active:scale-95 ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs ${
                 formattedPdf || content
                   ? 'bg-[#8B5E3C] text-white hover:bg-[#70482D]'
-                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                  : 'bg-[#E8DFD0] text-[#8C7B6B] cursor-not-allowed'
               }`}
               title={formattedPdf ? 'Download Formatted PDF' : 'Save as PDF'}
             >
@@ -128,10 +131,10 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
             <button
               onClick={handleDownloadDocx}
               disabled={!formattedDocx}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs active:scale-95 ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs ${
                 formattedDocx
-                  ? 'bg-green-600 text-white hover:bg-green-700'
-                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                  ? 'bg-[#5B8C5A] text-white hover:bg-[#497348]'
+                  : 'bg-[#E8DFD0] text-[#8C7B6B] cursor-not-allowed'
               }`}
               title={formattedDocx ? 'Download Formatted Word Document' : 'DOCX not generated'}
             >
@@ -142,7 +145,7 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
 
             <button
               onClick={onClose}
-              className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-blue-500 outline-none"
+              className="p-2 text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8] rounded-xl transition-colors outline-none"
               aria-label="Close dialog"
             >
               <X className="w-5 h-5" />
@@ -151,7 +154,7 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
         </div>
 
         {/* Content Viewer */}
-        <div className="flex-1 overflow-hidden bg-gray-50 relative">
+        <div className="flex-1 overflow-hidden bg-[#F5F0E8]/60 relative">
           {activeTab === 'pdf' && (
             pdfUrl ? (
               <iframe
@@ -162,9 +165,9 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
             ) : (
               <div className="flex items-center justify-center h-full p-6">
                 <div className="text-center max-w-sm">
-                  <FileText className="w-12 h-12 text-blue-500 mx-auto mb-3" />
-                  <h4 className="font-bold text-gray-800 text-base">Interactive Reading View Ready</h4>
-                  <p className="text-xs text-gray-500 mt-1 mb-4">
+                  <FileText className="w-12 h-12 text-[#8B5E3C] mx-auto mb-3" />
+                  <h4 className="font-bold text-[#3D2E1C] text-base">Interactive Reading View Ready</h4>
+                  <p className="text-xs text-[#6B5D4F] mt-1 mb-4">
                     PDF embedding is unavailable in this browser view. Switch to Reading View to preview or download the file above.
                   </p>
                   <button
@@ -185,7 +188,7 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
                   {content ? (
                     <MarkdownPreview content={content} />
                   ) : (
-                    <p className="text-sm text-gray-500 italic">No document text available.</p>
+                    <p className="text-sm text-[#8C7B6B] italic">No document text available.</p>
                   )}
                 </div>
 

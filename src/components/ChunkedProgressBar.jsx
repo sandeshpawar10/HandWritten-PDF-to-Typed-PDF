@@ -67,13 +67,13 @@ export function ChunkedProgressBar({ progress }) {
 
       {/* Progress Bar */}
       <div
-        className="relative w-full bg-gray-200 rounded-full h-5 overflow-hidden shadow-inner"
+        className="relative w-full bg-[#E8DFD0] rounded-full h-5 overflow-hidden shadow-inner"
         role="progressbar" aria-label="Conversion progress"
         aria-valuenow={safePercent}
         aria-valuemin="0"
         aria-valuemax="100"
       >
-        <div className="progress-fill absolute inset-0 origin-left bg-[#8B5E3C]"
+        <div className="progress-fill absolute inset-0 origin-left bg-gradient-to-r from-[#8B5E3C] to-[#C4853C]"
           style={{ transform: 'scaleX(' + visualPercent / 100 + ')' }} />
         <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 flex items-center px-2 rounded-full bg-[#563920] text-xs tabular-nums font-bold text-white">
           {safePercent}%
@@ -101,10 +101,10 @@ export function ChunkedProgressBar({ progress }) {
       {/* Detail Message */}
       {message && (
         <div className={cn(
-          "text-[11px] px-3 py-2 rounded-xl border transition-colors duration-300 font-medium flex items-center gap-2 break-words leading-relaxed",
+          "text-[11px] px-3 py-2 rounded-xl border transition-colors duration-200 font-medium flex items-center gap-2 break-words leading-relaxed",
           message.includes('Resuming') || message.includes('limit') || message.includes('quota') || message.includes('busy') || message.includes('high demand')
-            ? "bg-amber-50 text-amber-900 border-amber-300 shadow-sm"
-            : "text-gray-600 bg-gray-50 border-gray-200"
+            ? "bg-[#FFF8EE] text-[#8B4A17] border-[#D99A4A]/50 shadow-sm"
+            : "text-[#6B5D4F] bg-[#FFFBF5] border-[#E8DFD0]"
         )}>
           <span>{message}</span>
         </div>

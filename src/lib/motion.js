@@ -1,16 +1,44 @@
 import { useState, useEffect } from 'react';
+import {
+  easeOutCurve,
+  easeInOutCurve,
+  easeDrawerCurve,
+  springUI,
+  springMomentum,
+  springCounter,
+  rubberband,
+  projectEndpoint
+} from './fluidPhysics';
+
+export {
+  easeOutCurve,
+  easeInOutCurve,
+  easeDrawerCurve,
+  springUI,
+  springMomentum,
+  springCounter,
+  rubberband,
+  projectEndpoint
+};
 
 /**
- * Shared motion physics presets for TypedDoc.
- * Follows calm, academic animation guidelines.
+ * Backward-compatible motion presets aligned with Apple-style damping & response.
  */
-export const springGentle = { type: 'spring', stiffness: 260, damping: 26 };
-export const springBouncy = { type: 'spring', stiffness: 350, damping: 20 };
-export const springSnappy = { type: 'spring', stiffness: 420, damping: 30 };
+export const springGentle = springUI;
+export const springBouncy = springMomentum;
+export const springSnappy = { type: 'spring', duration: 0.28, bounce: 0 };
+
+/**
+ * Returns true when the latest user interaction was via keyboard navigation.
+ */
+export function isKeyboardInput() {
+  if (typeof document === 'undefined') return false;
+  return document.documentElement.dataset.input === 'keyboard';
+}
 
 /**
  * Shared motion policy hook.
- * Disables decorative animations when prefers-reduced-motion is active.
+ * Adapts decorative and spatial transitions when prefers-reduced-motion is active.
  */
 export function useTypedDocMotion() {
   const [reduce, setReduce] = useState(() => {
@@ -29,12 +57,12 @@ export function useTypedDocMotion() {
 
   return {
     reduce,
-    duration: reduce ? 0 : 0.35,
-    spring: reduce ? { duration: 0 } : springGentle,
-    springBouncy: reduce ? { duration: 0 } : springBouncy,
-    springSnappy: reduce ? { duration: 0 } : springSnappy,
+    duration: reduce ? 0.14 : 0.22,
+    spring: reduce ? { duration: 0.14 } : springUI,
+    springBouncy: reduce ? { duration: 0.14 } : springMomentum,
+    springSnappy: reduce ? { duration: 0.1 } : springSnappy,
     fade: reduce
-      ? { duration: 0 }
-      : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }
+      ? { duration: 0.14, ease: 'easeOut' }
+      : { duration: 0.2, ease: easeOutCurve }
   };
 }

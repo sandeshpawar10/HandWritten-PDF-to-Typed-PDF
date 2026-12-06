@@ -3,7 +3,7 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { HelpCircle, X, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { useTypedDocMotion } from '../../lib/motion';
+import { useTypedDocMotion, easeOutCurve, isKeyboardInput } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 import { DEFAULT_FAQ_ITEMS } from '../../lib/rareUiConstants';
 
@@ -17,13 +17,13 @@ export function FAQDrawer({ isOpen, onClose, className }) {
     <Panel open={isOpen} position="right" onClose={onClose} label="Frequently Asked Questions & Help">
       <div className={cn("flex flex-col h-full", className)}>
         {/* Header */}
-        <div className="p-5 border-b border-[#E8DFD0] flex items-center justify-between bg-white/60">
+        <div className="apple-glass-bar p-5 border-b border-[#E8DFD0] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#8B5E3C]/10 border border-[#8B5E3C]/20 flex items-center justify-center">
               <HelpCircle className="w-5 h-5 text-[#8B5E3C]" />
             </div>
             <div>
-              <h3 className="font-serif font-black text-base text-[#3D2E1C]">Help & Documentation</h3>
+              <h3 className="font-serif font-black text-base text-[#3D2E1C] type-heading">Help & Documentation</h3>
               <p className="text-[11px] text-[#8C7B6B]">Everything you need to know about TypedDoc</p>
             </div>
           </div>
@@ -44,7 +44,7 @@ export function FAQDrawer({ isOpen, onClose, className }) {
             return (
               <div
                 key={item.id}
-                className="rounded-2xl border border-[#E8DFD0] bg-white overflow-hidden transition-shadow shadow-xs hover:shadow-sm"
+                className="rounded-2xl border border-[#E8DFD0] bg-[#FFFBF5] overflow-hidden transition-shadow duration-150 shadow-xs hover:shadow-sm"
               >
                 <button
                   type="button"
@@ -55,7 +55,7 @@ export function FAQDrawer({ isOpen, onClose, className }) {
                   <span>{item.question}</span>
                   <ChevronDown
                     className={cn(
-                      "w-4 h-4 shrink-0 text-[#8C7B6B] transition-transform duration-200",
+                      "w-4 h-4 shrink-0 text-[#8C7B6B] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
                       isExpanded && "rotate-180 text-[#8B5E3C]"
                     )}
                   />
@@ -64,10 +64,13 @@ export function FAQDrawer({ isOpen, onClose, className }) {
                 <AnimatePresence initial={false}>
                   {isExpanded && (
                     <motion.div
-                      initial={!reduce ? { height: 0, opacity: 0 } : false}
+                      initial={!reduce && !isKeyboardInput() ? { height: 0, opacity: 0 } : false}
                       animate={{ height: 'auto', opacity: 1 }}
-                      exit={!reduce ? { height: 0, opacity: 0 } : false}
-                      transition={{ duration: reduce || document.documentElement.dataset.input === "keyboard" ? 0 : 0.2 }}
+                      exit={!reduce && !isKeyboardInput() ? { height: 0, opacity: 0 } : { opacity: 0 }}
+                      transition={{
+                        duration: isKeyboardInput() ? 0 : reduce ? 0.14 : 0.2,
+                        ease: easeOutCurve
+                      }}
                       className="overflow-hidden"
                     >
                       <div className="p-4 pt-0 text-[12px] text-[#6B5D4F] leading-relaxed border-t border-[#E8DFD0]/40 mt-1">
@@ -82,7 +85,7 @@ export function FAQDrawer({ isOpen, onClose, className }) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-[#E8DFD0] bg-white/60 text-center text-[11px] text-[#8C7B6B]">
+        <div className="apple-glass-bar p-4 border-t border-[#E8DFD0] text-center text-[11px] text-[#8C7B6B]">
           <p>TypedDoc AI Engine v2.0 • Academic OCR Architecture</p>
         </div>
       </div>

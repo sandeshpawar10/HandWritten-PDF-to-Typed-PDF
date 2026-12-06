@@ -82,11 +82,11 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
       <div
       >
         <div {...getRootProps({ role: 'button', 'aria-label': 'Choose PDFs or images' })} className={cn(
-          "relative rounded-3xl sm:rounded-[2.5rem] border-2 border-dashed p-6 sm:p-12 md:p-20 text-center cursor-pointer overflow-hidden group backdrop-blur-sm",
+          "relative rounded-3xl sm:rounded-[2.5rem] border-2 border-dashed p-6 sm:p-12 md:p-20 text-center cursor-pointer overflow-hidden group backdrop-blur-md",
           isDragActive
             ? "border-[#C4853C] bg-gradient-to-br from-[#8B5E3C]/10 to-[#C4853C]/5 shadow-xl"
-            : "border-[#E8DFD0] bg-white/60 hover:border-[#C4853C]/40 hover:bg-white/80 shadow-md hover:shadow-lg",
-          "transition-colors duration-500"
+            : "border-[#E8DFD0] bg-[#FFFBF5]/75 hover:border-[#C4853C]/45 hover:bg-[#FFFBF5]/90 shadow-md hover:shadow-lg",
+          "transition-[border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
         )}>
           <input {...getInputProps()} />
 
@@ -94,7 +94,12 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
             {/* Interactive Transformation Visual */}
             <div className="flex items-center justify-center gap-3 mb-5 sm:mb-8 select-none">
               {/* Handwritten note preview */}
-              <div className="w-12 h-16 sm:w-14 sm:h-18 rounded-lg bg-[#F6EEDF] border border-[#DECFB5] shadow-md p-2 flex flex-col justify-between">
+              <div
+                className={cn(
+                  "w-12 h-16 sm:w-14 sm:h-18 rounded-lg bg-[#F6EEDF] border border-[#DECFB5] shadow-md p-2 flex flex-col justify-between transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                  isDragActive ? "-translate-x-2 -rotate-6 scale-105" : "-rotate-2"
+                )}
+              >
                 <div className="space-y-1 mt-0.5">
                   <div className="h-1 w-full bg-[#3D2E1C]/60 rounded-full" />
                   <div className="h-1 w-4/5 bg-[#3D2E1C]/50 rounded-full" />
@@ -104,7 +109,12 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
               </div>
 
               {/* Transformation arrow with amber glow */}
-              <div className="relative flex items-center justify-center text-[#C4853C]">
+              <div
+                className={cn(
+                  "relative flex items-center justify-center text-[#C4853C] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                  isDragActive && "scale-110 -translate-y-0.5"
+                )}
+              >
                 <svg width="32" height="24" viewBox="0 0 32 24" fill="none" className="overflow-visible">
                   <path
                     d="M 4 18 C 6 10, 16 8, 26 10 L 22 6 L 30 11 L 22 16 L 24 12 C 16 11, 8 13, 6 20 Z"
@@ -115,7 +125,12 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
               </div>
 
               {/* Brand typed document preview */}
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden flex items-center justify-center relative shadow-sm">
+              <div
+                className={cn(
+                  "w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden flex items-center justify-center relative shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                  isDragActive && "translate-x-2 rotate-2 scale-105"
+                )}
+              >
                 <img
                   src="/brand/logo.jpg"
                   alt="TypedDoc Logo"
@@ -124,7 +139,7 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
               </div>
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-display font-black text-[#3D2E1C] mb-2 sm:mb-3">
+            <h3 className="text-xl sm:text-2xl font-display font-black text-[#3D2E1C] type-heading mb-2 sm:mb-3">
               {isDragActive ? "Release to transform" : "Drop your handwritten notes"}
             </h3>
             <p className="text-xs sm:text-sm text-[#8C7B6B] max-w-sm font-medium leading-relaxed">

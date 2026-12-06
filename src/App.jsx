@@ -249,27 +249,27 @@ function Workspace({ user, loading, authErrorFromHook }) {
           <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#C4853C]/5 rounded-full blur-3xl"/>
         </div>
 
-        <header className="relative z-10 px-8 h-24 flex items-center justify-between backdrop-blur-sm">
+        <header className="apple-glass-bar sticky top-0 z-20 px-6 sm:px-8 h-20 sm:h-24 flex items-center justify-between border-b border-[#E8DFD0]/70">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-white/80 backdrop-blur-sm border border-[#E8DFD0] flex items-center justify-center shadow-lg hover:shadow-xl transition-colors magnetic overflow-hidden p-1">
+            <div className="w-11 h-11 rounded-2xl bg-white/85 border border-[#E8DFD0] flex items-center justify-center shadow-md transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] overflow-hidden p-1">
               <img src="/brand/logo.jpg" alt="TypedDoc Logo" className="w-full h-full object-cover rounded-xl" />
             </div>
-            <span className="font-serif font-black text-2xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#3D2E1C] to-[#8B5E3C]">
+            <span className="font-serif font-black text-2xl type-heading bg-clip-text text-transparent bg-gradient-to-r from-[#3D2E1C] to-[#8B5E3C]">
               TypedDoc
             </span>
           </div>
           <button
             onClick={handleSignIn}
-            className="px-5 py-2.5 rounded-xl bg-white/80 backdrop-blur-sm border border-[#E8DFD0] text-[#3D2E1C] font-bold text-sm hover:bg-white hover:shadow-lg transition-colors flex items-center gap-2 magnetic"
+            className="btn-glass px-5 py-2.5 rounded-xl text-sm flex items-center gap-2"
           >
             Sign in <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </header>
 
-        <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 text-center">
+        <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 py-10 text-center">
           <div className="max-w-5xl">
-            {/* Hero heading with staggered animation */}
-            <h1 className="text-5xl sm:text-6xl md:text-8xl font-serif font-black leading-[1.1] tracking-tight mb-8 text-[#3D2E1C]">
+            {/* Hero heading with optical display tracking */}
+            <h1 className="type-display text-5xl sm:text-6xl md:text-8xl font-serif font-black mb-8 text-[#3D2E1C]">
               Transform Your{' '}
               <span className="relative inline-block">
                 <span className="prism-text">Handwritten</span>
@@ -279,38 +279,41 @@ function Workspace({ user, loading, authErrorFromHook }) {
             </h1>
 
             {/* Brand Logo Showcase */}
-            <div className="my-10 max-w-sm sm:max-w-md mx-auto p-4 rounded-3xl bg-white/85 backdrop-blur-md border border-[#E8DFD0] shadow-xl hover:shadow-2xl transition-colors flex flex-col items-center gap-3 select-none">
+            <div
+              className="my-10 max-w-sm sm:max-w-md mx-auto p-4 rounded-3xl bg-[#FFFBF5]/85 backdrop-blur-xl border border-[#E8DFD0] shadow-xl flex flex-col items-center gap-3 select-none transition-[box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:shadow-2xl hover:border-[#D4C9B8]"
+              style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.8), var(--shadow-xl)' }}
+            >
               <img
                 src="/brand/logo.jpg"
                 alt="TypedDoc Transformation Logo"
-                className="w-48 h-48 sm:w-60 sm:h-60 object-cover rounded-2xl drop-shadow-md transition-transform"
+                className="w-48 h-48 sm:w-60 sm:h-60 object-cover rounded-2xl drop-shadow-md transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.02] motion-reduce:transition-none"
                 width={240}
                 height={240}
               />
-              <span className="font-serif font-black text-2xl bg-clip-text text-transparent bg-gradient-to-r from-[#3D2E1C] to-[#8B5E3C]">
+              <span className="font-serif font-black text-2xl type-heading bg-clip-text text-transparent bg-gradient-to-r from-[#3D2E1C] to-[#8B5E3C]">
                 TypedDoc
               </span>
             </div>
 
-            <p className="text-lg sm:text-xl text-[#6B5D4F] max-w-2xl mx-auto mb-14 leading-relaxed font-medium">
+            <p className="text-lg sm:text-xl text-[#6B5D4F] max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
               Upload your handwritten PDFs and get beautifully typed documents in seconds with AI-powered OCR.
             </p>
 
             <button
               onClick={handleSignIn}
-              className="btn-primary px-8 py-4 rounded-2xl text-lg group relative overflow-hidden"
+              className="btn-primary shimmer px-8 py-4 rounded-2xl text-lg group relative overflow-hidden"
             >
               <span className="relative z-10 flex items-center">
                 <User className="w-5 h-5 mr-3" />
                 Get Started with Google
-                <ArrowRight className="w-5 h-5 ml-3 transition-transform" />
+                <ArrowRight className="w-5 h-5 ml-3 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1 motion-reduce:transition-none" />
               </span>
             </button>
 
             {/* Brand Transformation Showcase */}
 
             {/* Supported features */}
-            <div className="flex flex-wrap items-center justify-center gap-3 mt-20">
+            <div className="flex flex-wrap items-center justify-center gap-3 mt-16 sm:mt-20">
               {[
                 { icon: Sparkles, label: 'Math Equations' },
                 { icon: Table2, label: 'Complex Tables' },
@@ -319,7 +322,7 @@ function Workspace({ user, loading, authErrorFromHook }) {
               ].map(f => (
                 <span
                   key={f.label}
-                  className="px-4 py-2.5 rounded-2xl text-[12px] font-bold text-[#8B5E3C] bg-white/80 backdrop-blur-sm border border-[#E8DFD0]/50 shadow-md hover:shadow-lg hover:border-[#8B5E3C]/30 transition-colors cursor-default flex items-center gap-2"
+                  className="px-4 py-2.5 rounded-2xl text-[12px] type-label font-bold text-[#8B5E3C] bg-[#FFFBF5]/85 backdrop-blur-md border border-[#E8DFD0]/80 shadow-sm hover:shadow-md hover:border-[#8B5E3C]/30 transition-[box-shadow,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-default flex items-center gap-2"
                 >
                   <f.icon className="w-3.5 h-3.5" />
                   {f.label}
@@ -462,10 +465,10 @@ function Workspace({ user, loading, authErrorFromHook }) {
                       <Menu className="w-5 h-5" />
                     </button>
                     <div>
-                      <h2 className="text-3xl font-serif font-black text-[#3D2E1C] tracking-tight">
+                      <h2 className="text-3xl font-serif font-black text-[#3D2E1C] type-heading">
                         {view === 'list' ? 'Your Documents' : 'Upload & Convert'}
                       </h2>
-                      <p className="text-[13px] text-[#8C7B6B] font-medium mt-1">
+                      <p className="text-[13px] text-[#8C7B6B] font-medium mt-1 tabular-nums">
                         {view === 'list' ? (
                           <span className="flex items-center gap-1">
                             <AnimatedCounter value={documents.length} /> documents

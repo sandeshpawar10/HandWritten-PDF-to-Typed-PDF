@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { FileText, FileImage, ChevronRight, Table2, Plus } from 'lucide-react';
-import { cn } from '../lib/utils';
 import { deleteDocument } from '../services/documents';
 import { toast } from './Toast';
 import { DeleteButton } from './rare';
 import { addNotification } from '../lib/notifications';
 import { TypedDocMark } from './brand/TypedDocMark';
+import { SegmentedControl } from './SegmentedControl';
 
 export function DocumentList({ documents, onSelect, loading = false, onUploadClick }) {
   const [sortBy, setSortBy] = useState('date');
@@ -93,22 +93,19 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
     <div className="space-y-8">
       {/* Sort controls */}
       <div className="flex items-center gap-3 flex-wrap justify-end">
-        <span className="text-[10px] font-bold text-[#8C7B6B] uppercase tracking-[0.2em] mr-2">Sort By</span>
-        <div className="flex items-center p-1.5 rounded-2xl bg-white/80 backdrop-blur-sm border border-[#E8DFD0] shadow-md">
-          {['date', 'name', 'words'].map(key => (
-            <button
-              key={key}
-              onClick={() => setSortBy(key)}
-              className={cn("px-4 py-2 rounded-xl text-[10px] font-bold transition-colors uppercase tracking-wider relative",
-                sortBy === key ? "bg-gradient-to-r from-[#8B5E3C]/10 to-[#C4853C]/10 text-[#8B5E3C] shadow-sm" : "text-[#8C7B6B] hover:text-[#3D2E1C]")}
-            >
-              {key}
-              {sortBy === key && (
-                <div className="absolute inset-0 bg-gradient-to-r from-[#8B5E3C]/5 to-[#C4853C]/5 rounded-xl -z-10"/>
-              )}
-            </button>
-          ))}
-        </div>
+        <span className="text-[10px] font-bold text-[#8C7B6B] uppercase type-label mr-1">Sort By</span>
+        <SegmentedControl
+          size="sm"
+          ariaLabel="Sort documents by"
+          value={sortBy}
+          onChange={setSortBy}
+          className="bg-[#FFFBF5]/85 backdrop-blur-md shadow-sm"
+          options={[
+            { value: 'date', label: 'Date' },
+            { value: 'name', label: 'Name' },
+            { value: 'words', label: 'Words' }
+          ]}
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -128,11 +125,11 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
               className="glass-card cursor-pointer p-6 group relative"
             >
               {/* Gradient overlay on hover */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#8B5E3C]/0 via-transparent to-[#C4853C]/0 group-hover:from-[#8B5E3C]/5 group-hover:to-[#C4853C]/5 rounded-2xl transition-colors duration-500 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#8B5E3C]/0 via-transparent to-[#C4853C]/0 group-hover:from-[#8B5E3C]/5 group-hover:to-[#C4853C]/5 rounded-2xl transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-events-none" />
 
               <div className="relative z-10">
                 <div className="flex items-start justify-between mb-6">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8B5E3C]/10 to-[#C4853C]/10 border border-[#8B5E3C]/20 flex items-center justify-center group-hover:border-[#8B5E3C]/40 group-hover:shadow-lg transition-colors">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8B5E3C]/10 to-[#C4853C]/10 border border-[#8B5E3C]/20 flex items-center justify-center group-hover:border-[#8B5E3C]/40 group-hover:shadow-md transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
                     <TypeIcon className="w-6 h-6 text-[#8B5E3C]" />
                   </div>
                   <div
@@ -148,18 +145,18 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
                   </div>
                 </div>
 
-                <h4 className="font-serif font-black text-xl text-[#3D2E1C] mb-3 pr-2 group-hover:text-[#8B5E3C] transition-colors">
+                <h4 className="font-serif font-black text-xl text-[#3D2E1C] type-heading mb-3 pr-2 group-hover:text-[#8B5E3C] transition-colors duration-150">
                   <button type="button" disabled={doc.deleting} className="text-left w-full filename">
                     {doc.title || 'Untitled Document'}
                   </button>
                   {doc.deleting && <span className="block text-sm">Deletion pending. Retry Delete if interrupted.</span>}
                 </h4>
 
-                <p className="text-[13px] text-[#8C7B6B] line-clamp-2 leading-relaxed mb-6 font-medium group-hover:text-[#6B5D4F] transition-colors">
+                <p className="text-[13px] text-[#8C7B6B] line-clamp-2 leading-relaxed mb-6 font-medium group-hover:text-[#6B5D4F] transition-colors duration-150">
                   {(doc.content || '').slice(0, 120).replace(/[#*_|`>-]/g, '')}...
                 </p>
 
-                <div className="flex items-center justify-between pt-4 border-t border-[#E8DFD0] group-hover:border-[#D4C9B8] transition-colors">
+                <div className="flex items-center justify-between pt-4 border-t border-[#E8DFD0] group-hover:border-[#D4C9B8] transition-colors duration-150 tabular-nums">
                   <div className="flex items-center gap-2.5">
                     <span className="px-2 py-1 rounded-lg text-[9px] font-black text-[#8B5E3C] bg-[#8B5E3C]/10 uppercase tracking-wider">{ext}</span>
                     <span className="text-[11px] font-bold text-[#8C7B6B] flex items-center gap-1">
@@ -174,7 +171,7 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
                   </div>
                   <div className="flex items-center gap-2 text-[11px] font-bold text-[#8C7B6B]">
                     {date && date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    <ChevronRight className="w-4 h-4 text-[#8B5E3C] transition-transform" />
+                    <ChevronRight className="w-4 h-4 text-[#8B5E3C] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 motion-reduce:transition-none" />
                   </div>
                 </div>
               </div>

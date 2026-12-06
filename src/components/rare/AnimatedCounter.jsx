@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useSpring } from 'motion/react';
-import { useTypedDocMotion } from '../../lib/motion';
+import { useTypedDocMotion, springCounter } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 /**
  * Animated Counter component.
- * Smooth spring-based transition for numerical values.
+ * Crisp critically-damped spring transition with tabular numerals to prevent digit-width jitter.
  */
 export function AnimatedCounter({
   value = 0,
@@ -17,11 +17,7 @@ export function AnimatedCounter({
   const { reduce } = useTypedDocMotion();
   const numericValue = typeof value === 'number' ? value : Number(value) || 0;
 
-  const spring = useSpring(numericValue, {
-    stiffness: 120,
-    damping: 18,
-    restDelta: 0.01
-  });
+  const spring = useSpring(numericValue, springCounter);
 
   const [displayValue, setDisplayValue] = useState(numericValue);
 
@@ -43,7 +39,7 @@ export function AnimatedCounter({
 
   return (
     <span
-      className={cn("inline-flex items-baseline font-mono font-bold tracking-tight", className)}
+      className={cn("inline-flex items-baseline font-mono font-bold tracking-tight tabular-nums", className)}
       aria-label={`${prefix}${numericValue.toLocaleString()}${suffix}`}
     >
       <span>{prefix}</span>

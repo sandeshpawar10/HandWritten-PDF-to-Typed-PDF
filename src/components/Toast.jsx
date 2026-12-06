@@ -1,10 +1,12 @@
 /**
  * Toast Notification System
- * Replaces browser alert() with professional toast notifications
+ * Replaces browser alert() with warm translucent toast notifications
+ * featuring symmetric entrance/exit paths and swipe-to-dismiss gestures.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle2, AlertCircle, AlertTriangle, Info } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { isKeyboardInput } from '../lib/motion';
 
 const toastStore = {
   listeners: [],
@@ -21,15 +23,15 @@ const toastStore = {
     this.listeners.forEach(listener => listener(this.toasts));
   },
 
-  add(toast) {
+  add(toastItem) {
     const id = Math.random().toString(36).substring(2, 11);
-    const newToast = { id, ...toast, createdAt: Date.now() };
+    const newToast = { id, ...toastItem, createdAt: Date.now() };
     this.toasts = [...this.toasts, newToast];
     this.notify();
 
     // Auto-remove after duration
-    if (toast.duration !== Infinity) {
-      setTimeout(() => this.remove(id), toast.duration || 5000);
+    if (toastItem.duration !== Infinity) {
+      setTimeout(() => this.remove(id), toastItem.duration || 5000);
     }
 
     return id;
@@ -43,7 +45,7 @@ const toastStore = {
 
 // Toast API
 export const toast = {
-  clear() { toastStore.toasts = []; },
+  clear() { toastStore.toasts = []; toastStore.notify(); },
   success: (message, options = {}) =>
     toastStore.add({ type: 'success', message, ...options }),
 
@@ -69,61 +71,135 @@ export function ToastContainer() {
 
   return (
     <div className="toast-stack fixed top-4 right-4 z-[9999] pointer-events-none" aria-live="polite" role="status">
-      <AnimatePresence>
-        {toasts.map(toast => (
-          <Toast key={toast.id} toast={toast} onDismiss={() => toastStore.remove(toast.id)} />
+      <AnimatePresence initial={false}>
+        {toasts.map(item => (
+          <Toast key={item.id} toast={item} onDismiss={() => toastStore.remove(item.id)} />
         ))}
       </AnimatePresence>
     </div>
   );
 }
 
-function Toast({ toast, onDismiss }) {
+function Toast({ toast: item, onDismiss }) {
+  const reduceMotion = useReducedMotion();
+  const dragStartRef = useRef(null);
+  const cardRef = useRef(null);
+
   const config = {
     success: {
       icon: CheckCircle2,
-      bgClass: 'bg-green-50 border-green-200',
-      iconClass: 'text-green-500',
-      textClass: 'text-green-800'
+      bgClass: 'bg-[#F4FAF4]/92 border-[#5B8C5A]/30',
+      iconClass: 'text-[#5B8C5A]',
+      textClass: 'text-[#2D472C]'
     },
     error: {
       icon: AlertCircle,
-      bgClass: 'bg-red-50 border-red-200',
-      iconClass: 'text-red-500',
-      textClass: 'text-red-800'
+      bgClass: 'bg-[#FDF4F3]/92 border-[#C25B4E]/30',
+      iconClass: 'text-[#C25B4E]',
+      textClass: 'text-[#6E2C24]'
     },
     warning: {
       icon: AlertTriangle,
-      bgClass: 'bg-amber-50 border-amber-200',
-      iconClass: 'text-amber-500',
-      textClass: 'text-amber-800'
+      bgClass: 'bg-[#FFF8EE]/94 border-[#C4853C]/35',
+      iconClass: 'text-[#C4853C]',
+      textClass: 'text-[#5C3D24]'
     },
     info: {
       icon: Info,
-      bgClass: 'bg-blue-50 border-blue-200',
-      iconClass: 'text-blue-500',
-      textClass: 'text-blue-800'
+      bgClass: 'bg-[#FFFBF5]/94 border-[#E8DFD0]',
+      iconClass: 'text-[#8B5E3C]',
+      textClass: 'text-[#3D2E1C]'
     }
   };
 
-  const { icon: Icon, bgClass, iconClass, textClass } = config[toast.type] || config.info;
+  const { icon: Icon, bgClass, iconClass, textClass } = config[item.type] || config.info;
+
+  const handlePointerDown = (e) => {
+    if (reduceMotion || isKeyboardInput()) return;
+    if (e.target.closest('button')) return;
+    dragStartRef.current = { x: e.clientX, t: performance.now(), offset: 0, active: false, id: e.pointerId };
+  };
+
+  const handlePointerMove = (e) => {
+    const drag = dragStartRef.current;
+    const el = cardRef.current;
+    if (!drag || !el || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.active && Math.abs(dx) < 8) return;
+    if (!drag.active) {
+      drag.active = true;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+      el.style.transition = 'none';
+    }
+    drag.offset = dx;
+    const opacity = Math.max(0.25, 1 - Math.abs(dx) / 220);
+    el.style.transform = `translateX(${dx}px)`;
+    el.style.opacity = String(opacity);
+  };
+
+  const handlePointerEnd = (e) => {
+    const drag = dragStartRef.current;
+    const el = cardRef.current;
+    dragStartRef.current = null;
+    if (!drag || !el || !drag.active) return;
+
+    try {
+      if (el.hasPointerCapture?.(e.pointerId)) {
+        el.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
+    }
+
+    const elapsedMs = Math.max(performance.now() - drag.t, 1);
+    const velocity = Math.abs(drag.offset) / elapsedMs; // px/ms
+
+    if (Math.abs(drag.offset) >= 88 || velocity > 0.11) {
+      onDismiss();
+    } else {
+      el.style.transition = 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 220ms ease';
+      el.style.transform = 'translateX(0px)';
+      el.style.opacity = '1';
+    }
+  };
+
+  const instant = isKeyboardInput();
+  const initialState = reduceMotion
+    ? { opacity: 0 }
+    : { opacity: 0, y: -12, scale: 0.96 };
+  const exitState = reduceMotion
+    ? { opacity: 0 }
+    : { opacity: 0, y: -12, scale: 0.96 };
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: document.documentElement.dataset.input === 'keyboard' ? 0 : 0.12 }}
-      className={`mb-3 pointer-events-auto w-96 max-w-full`}
+      initial={instant ? false : initialState}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={instant ? { opacity: 0 } : exitState}
+      transition={{ duration: instant ? 0 : reduceMotion ? 0.16 : 0.35, ease: 'ease' }}
+      className="mb-3 pointer-events-auto w-96 max-w-full"
     >
-      <div className={`${bgClass} border rounded-2xl shadow-lg backdrop-blur-sm p-4 flex items-start gap-3`}>
+      <div
+        ref={cardRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        className={`${bgClass} border rounded-2xl shadow-lg backdrop-blur-xl p-4 flex items-start gap-3 touch-pan-y select-none`}
+        style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.75), var(--shadow-lg)' }}
+      >
         <Icon className={`w-5 h-5 ${iconClass} shrink-0 mt-0.5`} />
         <p className={`flex-1 text-sm font-medium ${textClass} leading-relaxed`}>
-          {toast.message}
+          {item.message}
         </p>
         <button
+          type="button"
           onClick={onDismiss}
-          className={`${iconClass} hover:opacity-70 transition-opacity shrink-0`}
+          className={`${iconClass} hover:opacity-70 transition-opacity shrink-0 p-1 rounded-lg`}
           aria-label="Dismiss notification"
         >
           <X className="w-4 h-4" />

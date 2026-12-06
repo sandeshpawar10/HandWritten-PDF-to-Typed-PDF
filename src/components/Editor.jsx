@@ -1,4 +1,5 @@
 import { Panel, useDesktop } from './Panel';
+import { SegmentedControl } from './SegmentedControl';
 import { auth } from '../lib/firebase';
 import { needsBrowserPdf } from '../lib/pdfText';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
@@ -374,30 +375,24 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
           {/* PDF Page Mode Selector */}
           <div className="mt-3 pt-2.5 border-t border-[#E8DFD0]/60 flex items-center justify-between text-[11px]">
             <span className="text-[#8C7B6B] font-medium">PDF Mode:</span>
-            <div className="flex bg-[#E8DFD0]/40 rounded-lg p-0.5 border border-[#E8DFD0]/80">
-              <button
-                type="button"
-                onClick={() => setPdfPageMode('clean-reflow')}
-                className={cn(
-                  "px-2 py-0.5 rounded text-[10px] font-bold transition-colors",
-                  pdfPageMode === 'clean-reflow' ? "bg-white text-[#8B5E3C] shadow-xs" : "text-[#8C7B6B] hover:text-[#3D2E1C]"
-                )}
-                title="Clean Reflow: Academic compact typography with soft page dividers"
-              >
-                Reflow
-              </button>
-              <button
-                type="button"
-                onClick={() => setPdfPageMode('faithful')}
-                className={cn(
-                  "px-2 py-0.5 rounded text-[10px] font-bold transition-colors",
-                  pdfPageMode === 'faithful' ? "bg-white text-[#8B5E3C] shadow-xs" : "text-[#8C7B6B] hover:text-[#3D2E1C]"
-                )}
-                title="Faithful: 1:1 Page budget matching source document"
-              >
-                1:1 Faithful
-              </button>
-            </div>
+            <SegmentedControl
+              size="sm"
+              ariaLabel="PDF layout mode"
+              value={pdfPageMode}
+              onChange={setPdfPageMode}
+              options={[
+                {
+                  value: 'clean-reflow',
+                  label: 'Reflow',
+                  title: 'Clean Reflow: Academic compact typography with soft page dividers'
+                },
+                {
+                  value: 'faithful',
+                  label: '1:1 Faithful',
+                  title: 'Faithful: 1:1 Page budget matching source document'
+                }
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -415,7 +410,7 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
           </div>
           <div className="flex justify-between items-center">
             <span className="text-sm font-medium text-[#8C7B6B]">Read</span>
-            <span className="text-sm font-bold text-[#3D2E1C]">{stats.readTime}m</span>
+            <span className="text-sm font-bold text-[#3D2E1C] tabular-nums">{stats.readTime}m</span>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-sm font-medium text-[#8C7B6B]">Pages</span>
@@ -505,23 +500,16 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
 
           <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
             {/* Mode Switcher */}
-            <div className="flex items-center rounded-2xl bg-[#FFFBF5] border border-[#E8DFD0] p-1 shrink-0">
-              <button data-mode="preview" aria-pressed={mode === 'preview'} onClick={() => setMode('preview')}
-                className={cn("flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-colors duration-300",
-                  mode === 'preview' ? "bg-[#8B5E3C]/10 text-[#8B5E3C]" : "text-[#8C7B6B] hover:text-[#3D2E1C]")}>
-                <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />Preview
-              </button>
-              <button data-mode="edit" aria-pressed={mode === 'edit' || (mode === 'split' && !canSplit)} onClick={() => setMode('edit')}
-                className={cn("flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-colors duration-300",
-                  mode === 'edit' ? "bg-[#8B5E3C]/10 text-[#8B5E3C]" : "text-[#8C7B6B] hover:text-[#3D2E1C]")}>
-                <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4" />Edit
-              </button>
-              <button data-mode="split" aria-pressed={mode === 'split'} onClick={() => setMode('split')}
-                className={cn("hidden md:flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-colors duration-300",
-                  mode === 'split' ? "bg-[#8B5E3C]/10 text-[#8B5E3C]" : "text-[#8C7B6B] hover:text-[#3D2E1C]")}>
-                <Columns className="w-3.5 h-3.5 sm:w-4 sm:h-4" />Split
-              </button>
-            </div>
+            <SegmentedControl
+              ariaLabel="Editor view mode"
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: 'preview', label: 'Preview', icon: Eye, dataMode: 'preview' },
+                { value: 'edit', label: 'Edit', icon: Pencil, dataMode: 'edit', ariaPressed: mode === 'edit' || (mode === 'split' && !canSplit) },
+                { value: 'split', label: 'Split', icon: Columns, dataMode: 'split', hiddenClass: 'hidden md:inline-flex' }
+              ]}
+            />
 
             <button aria-label="Save" onClick={handleSave} disabled={isSaving || !isDirty}
               className={cn(
@@ -553,7 +541,7 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
               </div>
               {mode !== 'edit' && (
                 <div className="reading-pane">
-                  <h1 className="font-serif font-black text-[#3D2E1C] leading-tight tracking-tight mb-6 pb-4 border-b border-[#E8DFD0]">{title}</h1>
+                  <h1 className="font-serif font-black text-[#3D2E1C] type-heading mb-6 pb-4 border-b border-[#E8DFD0]">{title}</h1>
                   {content?.trim() ? <MarkdownPreview content={content} /> : <p>Your document will appear here</p>}
                 </div>
               )}
