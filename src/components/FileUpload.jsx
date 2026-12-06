@@ -82,10 +82,10 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
       <div
       >
         <div {...getRootProps({ role: 'button', 'aria-label': 'Choose PDFs or images' })} className={cn(
-          "relative rounded-3xl sm:rounded-[2.5rem] border-2 border-dashed p-6 sm:p-12 md:p-20 text-center cursor-pointer overflow-hidden group backdrop-blur-md",
+          "relative rounded-[24px] border border-dashed p-8 sm:p-14 md:p-20 text-center cursor-pointer overflow-hidden group backdrop-blur-md",
           isDragActive
             ? "border-[#C4853C] bg-gradient-to-br from-[#8B5E3C]/10 to-[#C4853C]/5 shadow-xl"
-            : "border-[#E8DFD0] bg-[#FFFBF5]/75 hover:border-[#C4853C]/45 hover:bg-[#FFFBF5]/90 shadow-md hover:shadow-lg",
+            : "border-[#C4853C]/35 bg-[#FFFDF9]/85 hover:border-[#8B5E3C]/60 hover:bg-[#FFFDF9] shadow-[0_1px_2px_rgba(61,46,28,0.04),0_12px_32px_-8px_rgba(61,46,28,0.07)]",
           "transition-[border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
         )}>
           <input {...getInputProps()} />
@@ -139,23 +139,23 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
               </div>
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-display font-black text-[#3D2E1C] type-heading mb-2 sm:mb-3">
+            <h3 className="text-xl sm:text-2xl font-sans font-bold text-[#3D2E1C] type-heading mb-2">
               {isDragActive ? "Release to transform" : "Drop your handwritten notes"}
             </h3>
-            <p className="text-xs sm:text-sm text-[#8C7B6B] max-w-sm font-medium leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#6B5D4F] max-w-sm font-normal leading-relaxed">
               Supports PDF and image files (up to 10 files, {MAX_FILE_SIZE_MB} MiB each)
             </p>
 
-            <div className="flex gap-2 sm:gap-3 mt-6 sm:mt-10">
+            <div className="flex gap-2 mt-6 sm:mt-8">
               {[
                 { label: 'PDF', icon: FileText },
                 { label: 'IMG', icon: FileImage }
               ].map(f => (
                 <span
                   key={f.label}
-                  className="px-4 py-2 rounded-xl text-[11px] font-bold text-[#8B5E3C] border border-[#E8DFD0] bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-[#8B5E3C]/30 transition-colors flex items-center gap-2"
+                  className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-[#6B5D4F] border border-[#3D2E1C]/10 bg-[#FAF6F0]/90 flex items-center gap-1.5"
                 >
-                  <f.icon className="w-3.5 h-3.5" />
+                  <f.icon className="w-3.5 h-3.5 text-[#8B5E3C]" />
                   {f.label}
                 </span>
               ))}

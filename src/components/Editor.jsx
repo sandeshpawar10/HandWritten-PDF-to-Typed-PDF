@@ -471,21 +471,21 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
     </div>
   );
   return (
-    <div className="editor flex h-full bg-[#F5F0E8] overflow-hidden relative">
+    <div className="editor flex h-full bg-[#FAF6F0] overflow-hidden relative">
       <div ref={mainRef} className="editor-main flex-1 flex flex-col min-w-0 relative z-10">
-        {/* Floating Header */}
-        <header className="h-auto min-h-[80px] py-4 px-4 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between shrink-0 gap-4">
-          <div className="flex items-center gap-3 sm:gap-6 min-w-0 w-full sm:w-auto">
-            <button onClick={onBack} className="shrink-0 p-2.5 sm:p-3 rounded-2xl bg-[#FFFBF5] border border-[#E8DFD0] hover:bg-[#E8DFD0]/50 transition-colors flex items-center justify-center" title="Back">
-              <ArrowLeft className="w-5 h-5 text-[#3D2E1C]" />
+        {/* Frosted Apple Toolbar */}
+        <header className="h-auto min-h-[68px] py-3 px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between shrink-0 gap-3">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full sm:w-auto">
+            <button onClick={onBack} className="shrink-0 p-2 rounded-xl bg-[#FFFDF9] border border-[#3D2E1C]/10 hover:bg-[#F5F0E8] transition-colors flex items-center justify-center shadow-2xs" title="Back">
+              <ArrowLeft className="w-4 h-4 text-[#3D2E1C]" />
             </button>
             <div className="flex flex-col min-w-0 flex-1">
               <input aria-label="Document title" type="text" value={title} onChange={e => { setTitle(e.target.value); revision.current++; setIsDirty(true); }}
-                className="text-lg sm:text-xl font-serif font-black text-[#3D2E1C] bg-transparent border-none focus:ring-0 p-0 truncate focus:outline-none tracking-tight w-full max-w-[150px] xs:max-w-[200px] sm:max-w-none" placeholder="Untitled Document" />
+                className="text-base sm:text-lg font-sans font-bold text-[#3D2E1C] bg-transparent border-none focus:ring-0 p-0 truncate focus:outline-none tracking-[-0.015em] w-full max-w-[150px] xs:max-w-[200px] sm:max-w-none" placeholder="Untitled Document" />
               <div className="flex items-center gap-2 mt-0.5">
                 <AnimatedBadge isDirty={isDirty} saveSuccess={saveSuccess} />
                 {lastSaved && !isDirty && (
-                  <span className="text-[10px] text-[#8C7B6B] font-bold tracking-wider truncate">
+                  <span className="text-[11px] text-[#8C7B6B] font-medium truncate tabular-nums">
                     Saved {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 )}
@@ -493,12 +493,12 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
             </div>
             
             {/* Mobile-only menu button moved to the top row for space efficiency */}
-            <button aria-label="Export and history" aria-haspopup="dialog" onClick={() => setShowMobileMenu(true)} className="lg:hidden shrink-0 p-2.5 rounded-xl bg-[#FFFBF5] border border-[#E8DFD0] hover:bg-[#E8DFD0]/50 transition-colors text-[#3D2E1C] flex items-center justify-center">
-              <Menu className="w-5 h-5" />
+            <button aria-label="Export and history" aria-haspopup="dialog" onClick={() => setShowMobileMenu(true)} className="lg:hidden shrink-0 p-2 rounded-xl bg-[#FFFDF9] border border-[#3D2E1C]/10 hover:bg-[#F5F0E8] transition-colors text-[#3D2E1C] flex items-center justify-center shadow-2xs">
+              <Menu className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
             {/* Mode Switcher */}
             <SegmentedControl
               ariaLabel="Editor view mode"
@@ -513,12 +513,12 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
 
             <button aria-label="Save" onClick={handleSave} disabled={isSaving || !isDirty}
               className={cn(
-                "shrink-0 rounded-xl font-medium transition-colors flex items-center justify-center py-2 px-4 h-[38px] sm:h-11",
+                "shrink-0 rounded-full font-semibold text-[13px] transition-colors flex items-center justify-center py-2 px-4 h-[38px] sm:h-10 shadow-2xs",
                 !isDirty
-                  ? "opacity-60 cursor-not-allowed bg-[#8C7B6B] text-white/90"
+                  ? "opacity-55 cursor-not-allowed bg-[#8C7B6B] text-white/90"
                   : "bg-[#8B5E3C] text-white hover:bg-[#7A5133]"
               )}>
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin sm:mr-2" /> : saveSuccess ? <Check className="w-4 h-4 sm:mr-2" /> : <Save className="w-4 h-4 sm:mr-2" />}
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin sm:mr-1.5" /> : saveSuccess ? <Check className="w-4 h-4 sm:mr-1.5" /> : <Save className="w-4 h-4 sm:mr-1.5" />}
               <span className="save-label">{isSaving ? 'Saving' : 'Save'}</span>
             </button>
 
@@ -526,11 +526,12 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
         </header>
 
         {/* Paper Canvas */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 flex justify-center items-start">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 flex justify-center items-start">
           <div
-            className={cn("w-full min-h-full rounded-2xl sm:rounded-[1rem] shadow-[0_4px_20px_rgba(139,94,60,0.08)] relative overflow-hidden group bg-white border-t-4 border-t-[#8B5E3C] border-x border-b border-[#E8DFD0]",
+            className={cn("w-full min-h-full rounded-[20px] relative overflow-hidden group bg-[#FFFDF9] border border-[#3D2E1C]/8",
               mode === 'split' ? "max-w-[1400px]" : "max-w-[850px]"
-            )}>
+            )}
+            style={{ boxShadow: '0 1px 2px rgba(61,46,28,0.04), 0 12px 32px -8px rgba(61,46,28,0.08)' }}>
             
             <div className="document-panes" data-view={mode}>
               <div className="source-pane">

@@ -45,10 +45,15 @@
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-    --material-bar: rgba(255, 251, 245, 0.78);
+    --material-bar: rgba(250, 246, 240, 0.76);
+    --material-sidebar: rgba(242, 234, 222, 0.78);
     --material-popover: rgba(255, 251, 245, 0.92);
-    --material-card: linear-gradient(145deg, rgba(255, 251, 245, 0.95), rgba(255, 248, 238, 0.9));
-    --material-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    --material-card: linear-gradient(160deg, rgba(255, 253, 249, 0.96), rgba(255, 249, 240, 0.92));
+    --material-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    --hairline: rgba(61, 46, 28, 0.08);
+    --hairline-strong: rgba(61, 46, 28, 0.14);
+    --shadow-apple-card: 0 1px 2px rgba(61, 46, 28, 0.04), 0 8px 24px -6px rgba(61, 46, 28, 0.07);
+    --shadow-apple-card-hover: 0 3px 8px rgba(61, 46, 28, 0.06), 0 16px 36px -8px rgba(61, 46, 28, 0.12);
 
     /* Rare UI Token Bindings */
     --rareui-accent: var(--color-accent);
@@ -100,38 +105,38 @@ body {
 /* ── Warm Translucent Materials & Cards ── */
 .apple-glass-bar {
   background: var(--material-bar);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: var(--material-highlight), 0 1px 0 rgba(232, 223, 208, 0.75);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--material-highlight), 0 1px 0 var(--hairline);
 }
 
 .apple-glass-popover {
   background: var(--material-popover);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
-  box-shadow: var(--material-highlight), var(--shadow-xl);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--material-highlight), 0 12px 36px -6px rgba(61, 46, 28, 0.16), 0 0 0 1px var(--hairline);
 }
 
 .glass {
   background: var(--material-bar);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(232, 223, 208, 0.65);
-  box-shadow: var(--material-highlight), var(--shadow-md);
-  border-radius: 20px;
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--material-highlight), var(--shadow-apple-card);
+  border-radius: 18px;
 }
 
 .glass-card {
   background: var(--material-card);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--material-highlight), var(--shadow-md);
-  border-radius: 20px;
+  border: 1px solid var(--hairline);
+  box-shadow: var(--material-highlight), var(--shadow-apple-card);
+  border-radius: 18px;
   transition:
     border-color var(--ui-time) var(--ease-out),
     box-shadow var(--ui-time) var(--ease-out),
-    transform var(--press-time) var(--ease-out);
+    transform var(--ui-time) var(--ease-out);
   position: relative;
   overflow: hidden;
 }
@@ -143,7 +148,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(139, 94, 60, 0.12), rgba(196, 133, 60, 0.1));
+  background: linear-gradient(135deg, rgba(139, 94, 60, 0.1), rgba(196, 133, 60, 0.08));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -153,8 +158,9 @@ body {
 
 @media (hover: hover) and (pointer: fine) {
 .glass-card:hover {
-  box-shadow: var(--material-highlight), var(--shadow-lg);
-  border-color: rgba(139, 94, 60, 0.24);
+  transform: translateY(-2px);
+  box-shadow: var(--material-highlight), var(--shadow-apple-card-hover);
+  border-color: var(--hairline-strong);
 }
 }
 
@@ -383,14 +389,14 @@ body {
     min-height: 100dvh;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  .signin h1 { font-size: clamp(2rem, 8vw, 5rem); }
+  .signin h1 { font-size: clamp(2.25rem, 4.8vw, 4.25rem); }
   .app-sidebar {
-    flex: 0 0 clamp(14rem, 19vw, 18rem);
+    flex: 0 0 clamp(14.5rem, 18.5vw, 17.5rem);
     overflow-y: auto;
-    background: var(--material-bar);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    border-right: 1px solid var(--color-border);
+    background: var(--material-sidebar);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border-right: 1px solid var(--hairline);
     box-shadow: var(--material-highlight);
   }
   .workspace button, .signin button { min-height: 44px; min-width: 44px; }
@@ -543,6 +549,7 @@ body {
     .panel { --closed: none; --panel-time: 140ms; }
     [data-input=pointer] button:enabled:active { scale: none; }
     .btn-primary:active:not(:disabled), .btn-glass:active:not(:disabled) { transform: none; }
+    .glass-card:hover { transform: none; }
     .progress-fill { transition: none; }
     .shimmer::after { display: none; }
     .loading-indicator { animation: none !important; transform: translateX(75%); }

@@ -67,19 +67,18 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
 
   if (documents.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 text-center">
-        <div className="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-white/80 to-[#FFFBF5]/80 backdrop-blur-sm border border-[#E8DFD0] flex items-center justify-center mb-8 shadow-lg">
-          <TypedDocMark size={44} glow />
-          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[#8B5E3C]/0 to-[#8B5E3C]/10" />
+      <div className="flex flex-col items-center justify-center py-28 text-center">
+        <div className="relative w-20 h-20 rounded-[22px] bg-[#FFFDF9] border border-[#3D2E1C]/8 flex items-center justify-center mb-6 shadow-md">
+          <TypedDocMark size={40} glow />
         </div>
-        <h3 className="text-2xl font-serif font-black text-[#3D2E1C] mb-3">No documents yet</h3>
-        <p className="text-sm text-[#8C7B6B] max-w-xs font-medium leading-relaxed mb-6">
-          Upload your handwritten notes to get started and see them transform into beautiful typed documents.
+        <h3 className="text-xl font-sans font-bold text-[#3D2E1C] type-heading mb-2">No documents yet</h3>
+        <p className="text-[13.5px] text-[#6B5D4F] max-w-xs font-normal leading-relaxed mb-6">
+          Upload your handwritten notes to transform them into crisp, formatted documents.
         </p>
         {onUploadClick && (
           <button
             onClick={onUploadClick}
-            className="btn-primary px-6 py-3 rounded-2xl text-sm font-bold shadow-md hover:shadow-lg transition-colors inline-flex items-center gap-2"
+            className="btn-primary px-5 py-2.5 rounded-full text-[13.5px] font-semibold inline-flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             Upload Your First Document
@@ -90,25 +89,28 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Sort controls */}
-      <div className="flex items-center gap-3 flex-wrap justify-end">
-        <span className="text-[10px] font-bold text-[#8C7B6B] uppercase type-label mr-1">Sort By</span>
-        <SegmentedControl
-          size="sm"
-          ariaLabel="Sort documents by"
-          value={sortBy}
-          onChange={setSortBy}
-          className="bg-[#FFFBF5]/85 backdrop-blur-md shadow-sm"
-          options={[
-            { value: 'date', label: 'Date' },
-            { value: 'name', label: 'Name' },
-            { value: 'words', label: 'Words' }
-          ]}
-        />
+      <div className="flex items-center gap-3 flex-wrap justify-between">
+        <span className="text-[11px] font-semibold text-[#8C7B6B] uppercase type-label">All Notes</span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-[11px] font-medium text-[#8C7B6B]">Sort</span>
+          <SegmentedControl
+            size="sm"
+            ariaLabel="Sort documents by"
+            value={sortBy}
+            onChange={setSortBy}
+            className="bg-[#EFE7DA]/75 border-[#3D2E1C]/8 shadow-none"
+            options={[
+              { value: 'date', label: 'Date' },
+              { value: 'name', label: 'Name' },
+              { value: 'words', label: 'Words' }
+            ]}
+          />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {sorted.map(doc => {
           const ext = doc.originalFileName?.split('.').pop()?.toLowerCase() || 'doc';
           const isImage = ['png', 'jpg', 'jpeg', 'webp'].includes(ext);
@@ -122,15 +124,15 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
             <div
               key={doc.id}
               onClick={() => { if (!doc.deleting) onSelect(doc); }}
-              className="glass-card cursor-pointer p-6 group relative"
+              className="glass-card cursor-pointer p-5 group relative"
             >
-              {/* Gradient overlay on hover */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#8B5E3C]/0 via-transparent to-[#C4853C]/0 group-hover:from-[#8B5E3C]/5 group-hover:to-[#C4853C]/5 rounded-2xl transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-events-none" />
-
               <div className="relative z-10">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8B5E3C]/10 to-[#C4853C]/10 border border-[#8B5E3C]/20 flex items-center justify-center group-hover:border-[#8B5E3C]/40 group-hover:shadow-md transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
-                    <TypeIcon className="w-6 h-6 text-[#8B5E3C]" />
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-xl bg-[#F5F0E8] border border-[#3D2E1C]/8 flex items-center justify-center group-hover:bg-[#EFE6D8] transition-colors duration-150">
+                      <TypeIcon className="w-4.5 h-4.5 text-[#8B5E3C]" />
+                    </div>
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#8B5E3C] bg-[#8B5E3C]/[0.08] uppercase tracking-wider">{ext}</span>
                   </div>
                   <div
                     onClick={(e) => { e.stopPropagation(); }}
@@ -145,33 +147,31 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
                   </div>
                 </div>
 
-                <h4 className="font-serif font-black text-xl text-[#3D2E1C] type-heading mb-3 pr-2 group-hover:text-[#8B5E3C] transition-colors duration-150">
+                <h4 className="font-sans font-bold text-[16.5px] text-[#3D2E1C] type-heading mb-2 pr-2 group-hover:text-[#8B5E3C] transition-colors duration-150">
                   <button type="button" disabled={doc.deleting} className="text-left w-full filename">
                     {doc.title || 'Untitled Document'}
                   </button>
-                  {doc.deleting && <span className="block text-sm">Deletion pending. Retry Delete if interrupted.</span>}
+                  {doc.deleting && <span className="block text-xs font-medium text-[#8C7B6B] mt-1">Deletion pending…</span>}
                 </h4>
 
-                <p className="text-[13px] text-[#8C7B6B] line-clamp-2 leading-relaxed mb-6 font-medium group-hover:text-[#6B5D4F] transition-colors duration-150">
+                <p className="text-[13px] text-[#6B5D4F] line-clamp-2 leading-relaxed mb-5 font-normal">
                   {(doc.content || '').slice(0, 120).replace(/[#*_|`>-]/g, '')}...
                 </p>
 
-                <div className="flex items-center justify-between pt-4 border-t border-[#E8DFD0] group-hover:border-[#D4C9B8] transition-colors duration-150 tabular-nums">
-                  <div className="flex items-center gap-2.5">
-                    <span className="px-2 py-1 rounded-lg text-[9px] font-black text-[#8B5E3C] bg-[#8B5E3C]/10 uppercase tracking-wider">{ext}</span>
-                    <span className="text-[11px] font-bold text-[#8C7B6B] flex items-center gap-1">
-                      <div className="w-1 h-1 rounded-full bg-[#8C7B6B]" />
+                <div className="flex items-center justify-between pt-3.5 border-t border-[#3D2E1C]/8 tabular-nums">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11.5px] font-medium text-[#8C7B6B]">
                       {wordCount.toLocaleString()} words
                     </span>
                     {hasTable && (
-                      <div className="flex items-center gap-1 text-[#C4853C]">
+                      <span className="inline-flex items-center text-[#C4853C]" title="Contains tables">
                         <Table2 className="w-3.5 h-3.5" />
-                      </div>
+                      </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] font-bold text-[#8C7B6B]">
+                  <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#8C7B6B]">
                     {date && date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    <ChevronRight className="w-4 h-4 text-[#8B5E3C] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                    <ChevronRight className="w-3.5 h-3.5 text-[#8B5E3C] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 motion-reduce:transition-none" />
                   </div>
                 </div>
               </div>

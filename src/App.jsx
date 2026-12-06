@@ -239,95 +239,111 @@ function Workspace({ user, loading, authErrorFromHook }) {
 
   if (!user) {
     return (
-      <div className="signin min-h-screen bg-[#F5F0E8] flex flex-col relative overflow-hidden">
-        {/* Animated gradient background */}
+      <div className="signin min-h-screen bg-[#FAF6F0] flex flex-col relative overflow-x-hidden">
+        {/* Subtle warm ambient backdrop */}
         <div className="nebula-bg" />
 
-        {/* Floating orbs for depth */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-[#8B5E3C]/5 rounded-full blur-3xl"/>
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#C4853C]/5 rounded-full blur-3xl"/>
-        </div>
-
-        <header className="apple-glass-bar sticky top-0 z-20 px-6 sm:px-8 h-20 sm:h-24 flex items-center justify-between border-b border-[#E8DFD0]/70">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-white/85 border border-[#E8DFD0] flex items-center justify-center shadow-md transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.03] overflow-hidden p-1">
-              <img src="/brand/logo.jpg" alt="TypedDoc Logo" className="w-full h-full object-cover rounded-xl" />
+        <header className="apple-glass-bar sticky top-0 z-20 px-5 sm:px-10 h-16 sm:h-[72px] flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#FFFDF9] border border-[#3D2E1C]/10 flex items-center justify-center shadow-xs overflow-hidden p-0.5">
+              <img src="/brand/logo.jpg" alt="TypedDoc Logo" className="w-full h-full object-cover rounded-[10px]" />
             </div>
-            <span className="font-serif font-black text-2xl type-heading bg-clip-text text-transparent bg-gradient-to-r from-[#3D2E1C] to-[#8B5E3C]">
+            <span className="font-sans font-bold text-lg tracking-[-0.02em] text-[#3D2E1C]">
               TypedDoc
             </span>
           </div>
           <button
             onClick={handleSignIn}
-            className="btn-glass px-5 py-2.5 rounded-xl text-sm flex items-center gap-2"
+            className="btn-glass px-4 py-2 rounded-full text-[13px] font-semibold flex items-center gap-1.5"
           >
             Sign in <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </header>
 
-        <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 py-10 text-center">
-          <div className="max-w-5xl">
-            {/* Hero heading with optical display tracking */}
-            <h1 className="type-display text-5xl sm:text-6xl md:text-8xl font-serif font-black mb-8 text-[#3D2E1C]">
-              Transform Your{' '}
-              <span className="relative inline-block">
-                <span className="prism-text">Handwritten</span>
-                <div className="absolute -inset-2 bg-gradient-to-r from-[#8B5E3C]/20 to-[#C4853C]/20 blur-2xl -z-10 rounded-3xl"/>
-              </span>
-              <br className="hidden md:block" /> Notes
-            </h1>
+        <main className="relative z-10 flex-1 flex items-center px-5 sm:px-10 py-10 sm:py-16">
+          <div className="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Editorial Copy Column */}
+            <div className="lg:col-span-7 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFDF9]/90 border border-[#3D2E1C]/10 shadow-2xs text-[11px] font-semibold text-[#8B5E3C] type-label uppercase mb-6">
+                <Sparkles className="w-3 h-3 text-[#C4853C]" />
+                Handwriting to Document Studio
+              </div>
 
-            {/* Brand Logo Showcase */}
-            <div
-              className="my-10 max-w-sm sm:max-w-md mx-auto p-4 rounded-3xl bg-[#FFFBF5]/85 backdrop-blur-xl border border-[#E8DFD0] shadow-xl flex flex-col items-center gap-3 select-none transition-[box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:shadow-2xl hover:border-[#D4C9B8]"
-              style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.8), var(--shadow-xl)' }}
-            >
-              <img
-                src="/brand/logo.jpg"
-                alt="TypedDoc Transformation Logo"
-                className="w-48 h-48 sm:w-60 sm:h-60 object-cover rounded-2xl drop-shadow-md transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.02] motion-reduce:transition-none"
-                width={240}
-                height={240}
-              />
-              <span className="font-serif font-black text-2xl type-heading bg-clip-text text-transparent bg-gradient-to-r from-[#3D2E1C] to-[#8B5E3C]">
-                TypedDoc
-              </span>
+              <h1 className="type-display font-serif font-black text-[#3D2E1C] mb-6">
+                Transform Your{' '}
+                <span className="prism-text">Handwritten</span>{' '}
+                Notes
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#6B5D4F] max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed font-normal">
+                Turn scanned pages, lecture notebooks, and equations into crisp, formatted PDF and Word documents in seconds.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+                <button
+                  onClick={handleSignIn}
+                  className="btn-primary shimmer px-7 py-3.5 rounded-full text-[15px] font-semibold group"
+                >
+                  <span className="relative z-10 flex items-center">
+                    <User className="w-4 h-4 mr-2.5" />
+                    Get Started with Google
+                    <ArrowRight className="w-4 h-4 ml-2.5 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1 motion-reduce:transition-none" />
+                  </span>
+                </button>
+              </div>
+
+              {/* Clean hairline capability tags */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-10">
+                {[
+                  { icon: Sparkles, label: 'Math Equations' },
+                  { icon: Table2, label: 'Complex Tables' },
+                  { icon: Zap, label: 'Batch Processing' },
+                  { icon: Shield, label: 'Cloud Sync' }
+                ].map(f => (
+                  <span
+                    key={f.label}
+                    className="px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[#6B5D4F] bg-[#FFFDF9]/80 border border-[#3D2E1C]/10 shadow-2xs cursor-default inline-flex items-center gap-1.5"
+                  >
+                    <f.icon className="w-3.5 h-3.5 text-[#8B5E3C]" />
+                    {f.label}
+                  </span>
+                ))}
+              </div>
             </div>
 
-            <p className="text-lg sm:text-xl text-[#6B5D4F] max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
-              Upload your handwritten PDFs and get beautifully typed documents in seconds with AI-powered OCR.
-            </p>
+            {/* Apple-Style Product Window Showcase */}
+            <div className="lg:col-span-5">
+              <div
+                className="max-w-md mx-auto rounded-[26px] bg-[#FFFDF9]/90 backdrop-blur-xl border border-[#3D2E1C]/10 overflow-hidden select-none"
+                style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 24px 48px -12px rgba(61,46,28,0.16), 0 4px 12px rgba(61,46,28,0.05)' }}
+              >
+                {/* Window Chrome Header */}
+                <div className="px-4 py-3 border-b border-[#3D2E1C]/8 bg-[#FAF6F0]/80 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#D4C9B8]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#D99A4A]/70" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#8B5E3C]/60" />
+                  </div>
+                  <span className="text-[11px] font-medium text-[#8C7B6B] tracking-tight">TypedDoc Studio</span>
+                  <div className="w-8" />
+                </div>
 
-            <button
-              onClick={handleSignIn}
-              className="btn-primary shimmer px-8 py-4 rounded-2xl text-lg group relative overflow-hidden"
-            >
-              <span className="relative z-10 flex items-center">
-                <User className="w-5 h-5 mr-3" />
-                Get Started with Google
-                <ArrowRight className="w-5 h-5 ml-3 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1 motion-reduce:transition-none" />
-              </span>
-            </button>
-
-            {/* Brand Transformation Showcase */}
-
-            {/* Supported features */}
-            <div className="flex flex-wrap items-center justify-center gap-3 mt-16 sm:mt-20">
-              {[
-                { icon: Sparkles, label: 'Math Equations' },
-                { icon: Table2, label: 'Complex Tables' },
-                { icon: Zap, label: 'Batch Processing' },
-                { icon: Shield, label: 'Cloud Sync' }
-              ].map(f => (
-                <span
-                  key={f.label}
-                  className="px-4 py-2.5 rounded-2xl text-[12px] type-label font-bold text-[#8B5E3C] bg-[#FFFBF5]/85 backdrop-blur-md border border-[#E8DFD0]/80 shadow-sm hover:shadow-md hover:border-[#8B5E3C]/30 transition-[box-shadow,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-default flex items-center gap-2"
-                >
-                  <f.icon className="w-3.5 h-3.5" />
-                  {f.label}
-                </span>
-              ))}
+                {/* Transformation Artwork */}
+                <div className="p-6 sm:p-7 flex flex-col items-center bg-gradient-to-b from-[#FFFDF9] to-[#FAF6F0]">
+                  <img
+                    src="/brand/logo.jpg"
+                    alt="TypedDoc Transformation Logo"
+                    className="w-52 h-52 sm:w-64 sm:h-64 object-cover rounded-2xl shadow-md transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-[1.02] motion-reduce:transition-none"
+                    width={256}
+                    height={256}
+                  />
+                  <div className="mt-5 w-full pt-4 border-t border-[#3D2E1C]/8 flex items-center justify-between text-[11px] font-medium text-[#8C7B6B]">
+                    <span>Handwritten Scan</span>
+                    <span className="text-[#8B5E3C] font-semibold">→</span>
+                    <span>PDF · DOCX · LaTeX</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </main>
@@ -347,28 +363,27 @@ function Workspace({ user, loading, authErrorFromHook }) {
     <button
       onClick={() => { setView(id); if (id === 'list') setSelectedDoc(null); setMobileSidebar(false); }}
       className={cn(
-        "w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl text-[14px] font-medium transition-colors group relative overflow-hidden",
+        "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold transition-[background-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group relative",
         (view === id && selectedDoc === null)
-          ? "bg-white text-[#8B5E3C] border border-[#E8DFD0] shadow-sm"
-          : "text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8]"
+          ? "bg-[#FFFDF9] text-[#3D2E1C] shadow-xs border border-[#3D2E1C]/8"
+          : "text-[#6B5D4F] hover:text-[#3D2E1C] hover:bg-[#3D2E1C]/[0.04] border border-transparent"
       )}
     >
-      {view === id && selectedDoc === null && <div className="absolute left-0 w-1 h-6 bg-[#8B5E3C] rounded-r-full" />}
-      <Icon className={cn("w-5 h-5 shrink-0", view === id && selectedDoc === null ? "text-[#8B5E3C]" : "opacity-60")} />
-      <span>{label}</span>
+      <Icon className={cn("w-4 h-4 shrink-0 transition-colors", view === id && selectedDoc === null ? "text-[#8B5E3C]" : "text-[#8C7B6B] group-hover:text-[#3D2E1C]")} />
+      <span className="tracking-[-0.01em]">{label}</span>
       {badge !== null && badge !== undefined && badge !== 0 && (
-        <span className="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[#8B5E3C]/10 text-[#8B5E3C]">{badge}</span>
+        <span className="ml-auto text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-[#3D2E1C]/[0.06] text-[#6B5D4F]">{badge}</span>
       )}
     </button>
   );
 
   const sidebarContent = (
     <div className="flex flex-col min-h-full">
-      <div className="relative h-20 px-4 flex items-center gap-2">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#8B5E3C]/10 to-[#C4853C]/10 border border-[#8B5E3C]/20 flex items-center justify-center shadow-sm hover:shadow-md transition-colors magnetic overflow-hidden p-1">
-          <img src="/brand/logo.jpg" alt="TypedDoc Logo" className="w-full h-full object-cover rounded-xl" />
+      <div className="relative h-16 px-4 flex items-center gap-2.5 border-b border-[#3D2E1C]/[0.06]">
+        <div className="w-8 h-8 rounded-xl bg-[#FFFDF9] border border-[#3D2E1C]/10 flex items-center justify-center shadow-2xs overflow-hidden p-0.5">
+          <img src="/brand/logo.jpg" alt="TypedDoc Logo" className="w-full h-full object-cover rounded-[9px]" />
         </div>
-        <span className="font-serif font-black text-xl bg-clip-text text-transparent bg-gradient-to-r from-[#3D2E1C] to-[#8B5E3C]">
+        <span className="font-sans font-bold text-[17px] tracking-[-0.02em] text-[#3D2E1C]">
           TypedDoc
         </span>
         <div className="ml-auto flex items-center gap-1.5">
@@ -379,51 +394,50 @@ function Workspace({ user, loading, authErrorFromHook }) {
               if (d && !d.deleting) { setMobileSidebar(false); setVersions([]); setSelectedDoc(d); setView('edit'); }
             }}
           />
-          <button aria-label="Close navigation" onClick={() => setMobileSidebar(false)} className="p-2 rounded-xl bg-white/80 border border-[#E8DFD0] shadow-sm lg:hidden text-[#3D2E1C] hover:bg-white transition-colors magnetic">
+          <button aria-label="Close navigation" onClick={() => setMobileSidebar(false)} className="p-2 rounded-xl bg-[#FFFDF9]/90 border border-[#3D2E1C]/10 shadow-2xs lg:hidden text-[#3D2E1C] hover:bg-[#FFFDF9] transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      <nav className="flex-1 px-4 space-y-2 mt-4">
-        <p className="px-4 text-[11px] font-bold text-[#8C7B6B] tracking-wide mb-4">Menu</p>
+      <nav className="flex-1 px-3 space-y-1 mt-4">
+        <p className="px-3 text-[10.5px] font-bold text-[#8C7B6B] uppercase type-label mb-2">Library</p>
         {navButton({ id: 'list', icon: LayoutDashboard, label: 'Documents', badge: documents.length || null })}
         {navButton({ id: 'upload', icon: Plus, label: 'Upload' })}
         <button
           type="button"
           onClick={() => setShowFaq(true)}
-          className="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl text-[14px] font-medium text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8] transition-colors group"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold text-[#6B5D4F] hover:text-[#3D2E1C] hover:bg-[#3D2E1C]/[0.04] border border-transparent transition-colors group"
         >
-          <HelpCircle className="w-5 h-5 shrink-0 opacity-60 group-hover:opacity-100 text-[#8B5E3C]" />
-          <span>Help & FAQ</span>
+          <HelpCircle className="w-4 h-4 shrink-0 text-[#8C7B6B] group-hover:text-[#8B5E3C]" />
+          <span className="tracking-[-0.01em]">Help & FAQ</span>
         </button>
       </nav>
 
-      <div className="p-4 mt-auto">
-        <div className="bg-white/80 backdrop-blur-sm border border-[#E8DFD0] shadow-lg rounded-2xl p-4 mb-4 hover:shadow-xl transition-colors">
-          <div className="flex items-center gap-3 mb-4">
+      <div className="p-3 mt-auto">
+        <div className="bg-[#FFFDF9]/85 backdrop-blur-md border border-[#3D2E1C]/8 shadow-xs rounded-2xl p-3">
+          <div className="flex items-center gap-2.5 mb-3">
             <div className="relative group shrink-0">
               {user.photoURL ? (
                 <img
                   src={user.photoURL}
-                  className="w-11 h-11 rounded-2xl border-2 border-[#E8DFD0] group-hover:border-[#8B5E3C]/30 transition-colors object-cover"
+                  className="w-9 h-9 rounded-full border border-[#3D2E1C]/10 object-cover"
                   alt={user.displayName || 'User'}
                   onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 />
               ) : (
-                <div className="w-11 h-11 rounded-2xl border-2 border-[#E8DFD0] bg-[#8B5E3C]/10 flex items-center justify-center font-bold text-sm text-[#8B5E3C]">
-                  {user.displayName ? user.displayName.charAt(0).toUpperCase() : <User className="w-5 h-5 text-[#8B5E3C]" />}
+                <div className="w-9 h-9 rounded-full border border-[#3D2E1C]/10 bg-[#8B5E3C]/10 flex items-center justify-center font-bold text-xs text-[#8B5E3C]">
+                  {user.displayName ? user.displayName.charAt(0).toUpperCase() : <User className="w-4 h-4 text-[#8B5E3C]" />}
                 </div>
               )}
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#8B5E3C]/0 to-[#8B5E3C]/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-bold text-[#3D2E1C] truncate">{user.displayName || 'User'}</p>
-              <p className="text-[12px] text-[#8C7B6B] truncate">{user.email}</p>
+              <p className="text-[13px] font-semibold text-[#3D2E1C] truncate tracking-[-0.01em]">{user.displayName || 'User'}</p>
+              <p className="text-[11px] text-[#8C7B6B] truncate">{user.email}</p>
             </div>
           </div>
-          <button onClick={handleSignOut} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-bold text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8]/50 border border-transparent hover:border-[#E8DFD0] transition-colors magnetic" aria-label="Sign out of your account">
-            <LogOut className="w-4 h-4" aria-hidden="true" /> Sign out
+          <button onClick={handleSignOut} className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-semibold text-[#6B5D4F] hover:text-[#3D2E1C] hover:bg-[#3D2E1C]/[0.05] transition-colors" aria-label="Sign out of your account">
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" /> Sign out
           </button>
         </div>
       </div>
@@ -431,7 +445,7 @@ function Workspace({ user, loading, authErrorFromHook }) {
   );
 
   return (
-    <div className="workspace bg-[#F5F0E8] flex relative text-[#3D2E1C] font-sans selection:bg-[#8B5E3C]/20">
+    <div className="workspace bg-[#FAF6F0] flex relative text-[#3D2E1C] font-sans selection:bg-[#8B5E3C]/20">
       <div className="nebula-bg" />
 
       {/* Toast notifications */}
@@ -458,34 +472,51 @@ function Workspace({ user, loading, authErrorFromHook }) {
             </div>
           ) : (
             <div key="main" className="flex-1 overflow-y-auto">
-              <div className="max-w-6xl mx-auto py-6 sm:py-10 px-4 sm:px-10">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-12">
-                  <div className="flex items-center gap-4">
-                    <button aria-label="Open navigation" aria-haspopup="dialog" onClick={() => setMobileSidebar(true)} className="p-3 rounded-2xl bg-white border border-[#E8DFD0] shadow-sm lg:hidden text-[#3D2E1C]">
-                      <Menu className="w-5 h-5" />
+              {/* Sticky Frosted Apple Toolbar — document cards scroll cleanly underneath */}
+              <header className="apple-glass-bar sticky top-0 z-20 px-4 sm:px-8 py-3.5 sm:py-4">
+                <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <button aria-label="Open navigation" aria-haspopup="dialog" onClick={() => setMobileSidebar(true)} className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#3D2E1C]/10 shadow-2xs lg:hidden text-[#3D2E1C]">
+                      <Menu className="w-4 h-4" />
                     </button>
-                    <div>
-                      <h2 className="text-3xl font-serif font-black text-[#3D2E1C] type-heading">
+                    <div className="flex items-baseline gap-2.5">
+                      <h2 className="text-xl sm:text-2xl font-sans font-bold text-[#3D2E1C] type-heading">
                         {view === 'list' ? 'Your Documents' : 'Upload & Convert'}
                       </h2>
-                      <p className="text-[13px] text-[#8C7B6B] font-medium mt-1 tabular-nums">
-                        {view === 'list' ? (
-                          <span className="flex items-center gap-1">
-                            <AnimatedCounter value={documents.length} /> documents
-                          </span>
-                        ) : ''}
-                      </p>
+                      {view === 'list' && (
+                        <span className="text-[12px] text-[#8C7B6B] font-medium tabular-nums">
+                          <AnimatedCounter value={documents.length} /> docs
+                        </span>
+                      )}
                     </div>
                   </div>
-                  
+
                   {view === 'list' && (
-                    <div className="relative w-full sm:w-72 lg:w-80 group">
-                      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-[#8C7B6B] group-focus-within:text-[#8B5E3C] transition-colors" />
-                      <input type="text" placeholder="Search documents..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-                        className="pl-12 pr-6 py-3.5 rounded-2xl bg-white border border-[#E8DFD0] shadow-sm text-[14px] text-[#3D2E1C] placeholder:text-[#8C7B6B] focus:border-[#8B5E3C]/40 focus:ring-0 w-full transition-colors outline-none" />
+                    <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                      <div className="relative flex-1 sm:w-64 lg:w-72 group">
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C7B6B] group-focus-within:text-[#8B5E3C] transition-colors" />
+                        <input
+                          type="text"
+                          placeholder="Search"
+                          value={searchQuery}
+                          onChange={e => setSearchQuery(e.target.value)}
+                          className="pl-10 pr-4 py-2 rounded-xl bg-[#EFE7DA]/70 focus:bg-[#FFFDF9] border border-transparent focus:border-[#8B5E3C]/25 text-[13.5px] text-[#3D2E1C] placeholder:text-[#8C7B6B] focus:ring-0 w-full transition-[background-color,border-color] duration-150 outline-none"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setView('upload')}
+                        className="btn-primary px-4 py-2 rounded-xl text-[13px] font-semibold shrink-0 hidden sm:inline-flex gap-1.5"
+                      >
+                        <Plus className="w-4 h-4" />
+                        New
+                      </button>
                     </div>
                   )}
                 </div>
+              </header>
+
+              <div className="max-w-6xl mx-auto py-6 sm:py-8 px-4 sm:px-8">
 
                 {globalError && (
                   <div className="mb-8 flex items-center gap-4 px-5 py-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-[14px] font-medium shadow-sm">
