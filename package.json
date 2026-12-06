@@ -12,9 +12,9 @@
     "clean": "npx rimraf dist",
     "lint": "eslint src server --report-unused-disable-directives",
     "lint:fix": "eslint src server --ext js,jsx --fix",
-    "test": "node --test test/**/*.test.js",
-    "test:watch": "node --test --watch test/**/*.test.js",
-    "test:coverage": "node --test --experimental-test-coverage test/**/*.test.js"
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "test:coverage": "node --test --experimental-test-coverage"
   },
   "dependencies": {
     "@google/genai": "^2.30.0",
