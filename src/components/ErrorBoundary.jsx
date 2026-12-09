@@ -75,8 +75,8 @@ export class ErrorBoundary extends React.Component {
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F5F0E8] p-6">
-          <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8">
+        <div className="min-h-screen flex items-center justify-center bg-[#F5F5F7] p-6">
+          <div className="max-w-2xl w-full bg-white border border-black/[0.08] rounded-2xl shadow-xl p-6 sm:p-8">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
                 <AlertTriangle className="w-7 h-7 text-red-500" />
@@ -109,17 +109,17 @@ export class ErrorBoundary extends React.Component {
               </details>
             )}
 
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={this.handleReset}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#8B5E3C] text-white rounded-xl font-medium hover:bg-[#6B462C] transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#0071E3] text-white rounded-xl font-medium hover:bg-[#0077ED] transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Try Again
               </button>
               <button
                 onClick={this.handleGoHome}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-gray-200 text-gray-800 rounded-xl font-medium hover:bg-gray-300 transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#F5F5F7] text-[#1D1D1F] border border-black/[0.08] rounded-xl font-medium hover:bg-[#E5E5EA] transition-colors"
               >
                 <Home className="w-4 h-4" />
                 Go Home

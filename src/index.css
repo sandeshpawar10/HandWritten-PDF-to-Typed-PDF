@@ -71,13 +71,24 @@
 
 * { box-sizing: border-box; }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
 body {
   @apply antialiased;
   color: var(--color-text-main);
   background: var(--color-bg);
   font-family: var(--font-sans);
   min-height: 100vh;
+  min-height: 100svh;
+  overscroll-behavior: none;
   overflow-x: hidden;
+}
+
+button, a, [role="button"], .tappable {
+  touch-action: manipulation;
 }
 
 /* ── Subtle Apple Ambient Backdrop ── */
@@ -109,9 +120,7 @@ body {
   background: #F5F5F7;
   border-radius: 28px;
   border: 1px solid rgba(0, 0, 0, 0.04);
-  transition:
-    transform var(--ui-time) var(--ease-out),
-    box-shadow var(--ui-time) var(--ease-out);
+  transition: transform var(--ui-time) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -136,7 +145,6 @@ body {
   border-radius: 18px;
   transition:
     border-color var(--ui-time) var(--ease-out),
-    box-shadow var(--ui-time) var(--ease-out),
     transform var(--ui-time) var(--ease-out);
   position: relative;
   overflow: hidden;
@@ -177,8 +185,7 @@ body {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   transition:
     transform var(--press-time) var(--ease-out),
-    background-color var(--ui-time) var(--ease-out),
-    box-shadow var(--ui-time) var(--ease-out);
+    background-color var(--ui-time) var(--ease-out);
   position: relative;
 }
 
@@ -204,8 +211,7 @@ body {
   transition:
     transform var(--press-time) var(--ease-out),
     background-color var(--ui-time) var(--ease-out),
-    border-color var(--ui-time) var(--ease-out),
-    box-shadow var(--ui-time) var(--ease-out);
+    border-color var(--ui-time) var(--ease-out);
   position: relative;
 }
 
@@ -251,17 +257,36 @@ body {
   to { transform: translateX(100%); }
 }
 
-/* Skeleton loading */
+/* Skeleton loading (GPU-composited transform only) */
 .skeleton {
-  background: linear-gradient(90deg, #F5F5F7 25%, #E8E8ED 50%, #F5F5F7 75%);
-  background-size: 200% 100%;
-  animation: skeleton-loading 1.5s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+  background: #EFEFF4;
   border-radius: 12px;
 }
 
-@keyframes skeleton-loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: skeleton-sweep 1.5s var(--ease-in-out) infinite;
+  pointer-events: none;
+}
+
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+
+.landing-fade {
+  transition: opacity var(--ui-time) var(--ease-out);
+}
+
+@starting-style {
+  .landing-fade {
+    opacity: 0;
+  }
 }
 
 /* ── Markdown Preview Styles ── */
@@ -344,18 +369,42 @@ body {
   .app-sidebar {
     flex: 0 0 228px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--material-sidebar);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(24px) saturate(180%);
     border-right: 1px solid var(--hairline);
   }
   .master-list-pane {
-    flex: 0 0 310px;
+    flex: 1 1 0%;
+    width: 100%;
     background: #FFFFFF;
-    border-right: 1px solid var(--hairline);
   }
-  .workspace button, .signin button { min-height: 36px; min-width: 36px; }
-  .workspace input[type=text] { font-size: max(0.875rem, 14px); }
+  @media (min-width: 1024px) {
+    .master-list-pane {
+      flex: 0 0 310px;
+      width: 310px;
+      border-right: 1px solid var(--hairline);
+    }
+  }
+  @media (max-width: 1023px) {
+    .mobile-detail-enter {
+      transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+    @starting-style {
+      .mobile-detail-enter {
+        opacity: 0;
+        transform: translateX(10px);
+      }
+    }
+  }
+  .workspace button, .signin button { min-height: 36px; min-width: 36px; user-select: none; }
+  .workspace input[type=text], .workspace input[type=search] { font-size: max(0.875rem, 14px); }
+  @media (pointer: coarse) {
+    :is(.workspace, .signin) :is(input, textarea, select) {
+      font-size: 16px;
+    }
+  }
   :is(.workspace, .signin) :focus-visible {
     outline: 3px solid #0071E3;
     outline-offset: -2px;
@@ -500,14 +549,19 @@ body {
     .viewer-actions > :first-child { flex-basis: 100%; }
     .viewer-actions button { padding-inline: .375rem; }
   }
-  [data-input=keyboard] :is(.panel, button), [data-input=keyboard] .panel::backdrop { transition: none; }
+  [data-input=keyboard] :is(.panel, button, .mobile-detail-enter), [data-input=keyboard] .panel::backdrop { transition: none; }
   @media (prefers-reduced-motion: reduce) {
     .panel { --closed: none; --panel-time: 140ms; }
+    .mobile-detail-enter { transition: opacity 120ms ease; }
+    @starting-style {
+      .mobile-detail-enter { transform: none; }
+    }
     [data-input=pointer] button:enabled:active { scale: none; }
     .btn-primary:active:not(:disabled), .btn-glass:active:not(:disabled) { transform: none; }
     .glass-card:hover { transform: none; }
     .progress-fill { transition: none; }
-    .shimmer::after { display: none; }
+    .shimmer::after, .skeleton::after { display: none; }
+    .landing-fade { transition: none; }
     .loading-indicator { animation: none !important; transform: translateX(75%); }
     *, *::before, *::after { scroll-behavior: auto !important; }
   }

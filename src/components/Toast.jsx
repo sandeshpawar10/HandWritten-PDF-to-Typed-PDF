@@ -6,7 +6,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle2, AlertCircle, AlertTriangle, Info } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { isKeyboardInput } from '../lib/motion';
+import { isKeyboardInput, easeOutCurve } from '../lib/motion';
 
 const toastStore = {
   listeners: [],
@@ -170,17 +170,17 @@ function Toast({ toast: item, onDismiss }) {
   const instant = isKeyboardInput();
   const initialState = reduceMotion
     ? { opacity: 0 }
-    : { opacity: 0, y: -12, scale: 0.96 };
+    : { opacity: 0, transform: 'translateY(-12px) scale(0.96)' };
   const exitState = reduceMotion
     ? { opacity: 0 }
-    : { opacity: 0, y: -12, scale: 0.96 };
+    : { opacity: 0, transform: 'translateY(-12px) scale(0.96)' };
 
   return (
     <motion.div
       initial={instant ? false : initialState}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
+      animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
       exit={instant ? { opacity: 0 } : exitState}
-      transition={{ duration: instant ? 0 : reduceMotion ? 0.16 : 0.35, ease: 'ease' }}
+      transition={{ duration: instant ? 0 : reduceMotion ? 0.14 : 0.24, ease: easeOutCurve }}
       className="mb-3 pointer-events-auto w-96 max-w-full"
     >
       <div

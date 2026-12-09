@@ -556,7 +556,7 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
         </header>
 
         {/* Paper Canvas */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6 flex justify-center items-start">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 flex justify-center items-start">
           <div
             className={cn("w-full min-h-full rounded-2xl relative overflow-hidden group bg-white border border-black/[0.06]",
               mode === 'split' ? "max-w-[1400px]" : "max-w-[800px]"
@@ -567,7 +567,7 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
               <div className="source-pane">
                 <textarea aria-label="Markdown source" value={content}
                   onChange={e => { setContent(e.target.value); revision.current++; setIsDirty(true); setSaveSuccess(false); }}
-                  className="w-full resize-none border-none text-[#1D1D1F] leading-relaxed text-[15px] bg-transparent font-mono focus:outline-none"
+                  className="w-full resize-none border-none text-[#1D1D1F] leading-relaxed text-[16px] sm:text-[15px] bg-transparent font-mono focus:outline-none"
                   placeholder="Type or paste markdown..." spellCheck={false} />
               </div>
               {mode !== 'edit' && (
@@ -599,6 +599,7 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
         )
       ) : (
         <Panel position="bottom" label="Document inspector" open={showMobileMenu} onClose={() => setShowMobileMenu(false)}>
+          <div className="w-9 h-1 rounded-full bg-black/15 mx-auto mb-3 sm:hidden" aria-hidden="true" />
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-[16px] text-[#1D1D1F]">Document Inspector</h3>
             <button aria-label="Close options" onClick={() => setShowMobileMenu(false)} className="p-1.5 rounded-full hover:bg-[#F5F5F7] text-[#6E6E73]">

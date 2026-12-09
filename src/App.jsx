@@ -375,7 +375,7 @@ function Workspace({ user, loading, authErrorFromHook }) {
   );
 
   return (
-    <div className="workspace bg-white flex relative text-[#1D1D1F] font-sans selection:bg-[#0071E3]/15">
+    <div className="workspace w-full overflow-x-hidden bg-white flex relative text-[#1D1D1F] font-sans selection:bg-[#0071E3]/15">
       {/* Toast notifications */}
       <ToastContainer />
 
@@ -398,7 +398,7 @@ function Workspace({ user, loading, authErrorFromHook }) {
         <section
           aria-label="Document list"
           className={cn(
-            "master-list-pane w-full lg:w-[300px] xl:w-[320px] shrink-0 flex-col bg-white border-r border-black/[0.08] overflow-hidden",
+            "master-list-pane shrink-0 flex-col bg-white overflow-hidden",
             desktop ? "flex" : (view === 'list' ? "flex" : "hidden")
           )}
         >
@@ -424,7 +424,7 @@ function Workspace({ user, loading, authErrorFromHook }) {
               type="button"
               onClick={() => setView('upload')}
               aria-label="Upload handwritten notes"
-              className="w-7 h-7 rounded-full bg-[#0071E3] text-white hover:bg-[#0077ED] inline-flex items-center justify-center shadow-2xs transition-colors shrink-0"
+              className="w-8 h-8 rounded-full bg-[#0071E3] text-white hover:bg-[#0077ED] inline-flex items-center justify-center shadow-2xs transition-colors shrink-0"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -432,18 +432,19 @@ function Workspace({ user, loading, authErrorFromHook }) {
 
           <div className="px-3 py-2.5 border-b border-black/[0.06] shrink-0">
             <div className="relative group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#86868B] group-focus-within:text-[#0071E3] transition-colors" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#86868B] group-focus-within:text-[#0071E3] transition-colors" />
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 placeholder="Search notes"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="pl-8.5 pr-3 py-1.5 rounded-[10px] bg-[#F5F5F7] focus:bg-white border border-transparent focus:border-[#0071E3]/40 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:ring-0 w-full transition-[background-color,border-color] duration-150 outline-none"
+                className="pl-9 pr-3 py-2 rounded-[10px] bg-[#F5F5F7] focus:bg-white border border-transparent focus:border-[#0071E3]/40 text-[16px] sm:text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:ring-0 w-full transition-[background-color,border-color] duration-150 outline-none"
               />
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-2.5">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-2.5">
             {globalError && (
               <div className="mb-3 flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[12px] font-medium">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -471,7 +472,7 @@ function Workspace({ user, loading, authErrorFromHook }) {
           )}
         >
           {view === 'upload' ? (
-            <div key="upload" className="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <div key="upload" className="mobile-detail-enter flex-1 flex flex-col min-w-0 overflow-hidden">
               <header className="apple-glass-bar sticky top-0 z-20 h-14 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2.5">
                   <button
@@ -496,7 +497,7 @@ function Workspace({ user, loading, authErrorFromHook }) {
                 )}
               </header>
 
-              <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 sm:py-8">
+              <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-8 py-6 sm:py-8">
                 <div className="max-w-4xl mx-auto">
                   {globalError && (
                     <div className="mb-6 flex items-center gap-3 px-4 py-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-[13.5px] font-medium shadow-2xs">
@@ -517,7 +518,7 @@ function Workspace({ user, loading, authErrorFromHook }) {
               </div>
             </div>
           ) : selectedDoc ? (
-            <div key={selectedDoc.id} className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+            <div key={selectedDoc.id} className="mobile-detail-enter flex-1 flex flex-col min-w-0 h-full overflow-hidden">
               <Editor
                 onDirtyChange={setDirtyEditor}
                 key={selectedDoc.id}

@@ -89,9 +89,21 @@ export function NotificationBell({ onSelectDoc, userId, className }) {
         {isOpen && (
           <motion.div
             style={{ transformOrigin: 'top right' }}
-            initial={isKeyboardInput() ? false : reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={isKeyboardInput() ? { opacity: 0 } : reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            initial={
+              isKeyboardInput()
+                ? false
+                : reduce
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'scale(0.96) translateY(-4px)' }
+            }
+            animate={{ opacity: 1, transform: 'scale(1) translateY(0px)' }}
+            exit={
+              isKeyboardInput()
+                ? { opacity: 0 }
+                : reduce
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'scale(0.96) translateY(-4px)' }
+            }
             transition={{
               duration: isKeyboardInput() ? 0 : reduce ? 0.14 : 0.18,
               ease: easeOutCurve

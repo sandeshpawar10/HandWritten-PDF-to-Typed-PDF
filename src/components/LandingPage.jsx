@@ -83,8 +83,8 @@ export function LandingPage({ onSignIn, authError }) {
               style={{ boxShadow: '0 24px 64px -16px rgba(0,0,0,0.12), 0 4px 16px rgba(0,0,0,0.04)' }}
             >
               {/* Window Chrome */}
-              <div className="px-4 py-3 border-b border-black/[0.06] bg-[#FAFAFC] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+              <div className="px-3 sm:px-4 py-3 border-b border-black/[0.06] bg-[#FAFAFC] flex items-center justify-center sm:justify-between gap-3">
+                <div className="hidden sm:flex items-center gap-1.5 shrink-0" aria-hidden="true">
                   <span className="w-3 h-3 rounded-full bg-[#FF5F57]" />
                   <span className="w-3 h-3 rounded-full bg-[#FEBC2E]" />
                   <span className="w-3 h-3 rounded-full bg-[#28C840]" />
@@ -109,12 +109,15 @@ export function LandingPage({ onSignIn, authError }) {
               </div>
 
               {/* Comparison Stage */}
-              <div className="p-5 sm:p-8 bg-[#FAFAFC]">
-                <div className={
-                  previewMode === 'split'
-                    ? 'grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-5 items-center'
-                    : 'max-w-lg mx-auto'
-                }>
+              <div className="p-4 sm:p-8 bg-[#FAFAFC]">
+                <div
+                  key={previewMode}
+                  className={
+                    previewMode === 'split'
+                      ? 'landing-fade grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-5 items-center'
+                      : 'landing-fade max-w-lg mx-auto'
+                  }
+                >
                   {/* Handwritten Sheet */}
                   {previewMode !== 'digital' && (
                     <div className="space-y-2.5">
@@ -185,10 +188,11 @@ export function LandingPage({ onSignIn, authError }) {
                         <p className="text-[13px] text-[#424245] mb-2">
                           Find the area under the curve <span className="font-serif italic">f(x) = 3x² + 2x</span>
                         </p>
-                        <div className="my-2.5 py-2 px-3 rounded-lg bg-[#F5F5F7] text-center font-serif text-[14px]">
+                        <div className="my-2.5 py-2 px-3 rounded-lg bg-[#F5F5F7] text-center font-serif text-[13px] sm:text-[14px] overflow-x-auto">
                           ∫₀² (3x² + 2x) dx = [x³ + x²]₀² = 8 + 4 = 12
                         </div>
-                        <table className="w-full text-[12px] border border-black/[0.08] rounded-lg overflow-hidden mt-3">
+                        <div className="overflow-x-auto mt-3">
+                        <table className="w-full text-[12px] border border-black/[0.08] rounded-lg overflow-hidden">
                           <thead className="bg-[#F5F5F7] text-[#1D1D1F] font-semibold">
                             <tr>
                               <th className="py-1 px-3 text-left border-b border-black/[0.06]">x</th>
@@ -202,6 +206,7 @@ export function LandingPage({ onSignIn, authError }) {
                             <tr><td className="py-1 px-3">2</td><td className="py-1 px-3">12</td><td className="py-1 px-3">12</td></tr>
                           </tbody>
                         </table>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -245,7 +250,7 @@ export function LandingPage({ onSignIn, authError }) {
                     Intelligent multi-column table alignment.
                   </p>
                 </div>
-                <div className="rounded-2xl bg-white border border-black/[0.06] overflow-hidden shadow-xs text-[12px]">
+                <div className="rounded-2xl bg-white border border-black/[0.06] overflow-x-auto shadow-xs text-[12px]">
                   <table className="w-full text-left">
                     <thead className="bg-[#FAFAFC] text-[#1D1D1F] font-semibold border-b border-black/[0.06]">
                       <tr>
@@ -304,7 +309,7 @@ export function LandingPage({ onSignIn, authError }) {
                     className="w-12 h-12 rounded-xl object-cover shadow-xs shrink-0 hidden sm:block"
                   />
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   {[
                     { icon: FileText, label: 'Server PDF', color: 'text-[#FF3B30]' },
                     { icon: FileType, label: 'DOCX', color: 'text-[#0071E3]' },
@@ -312,7 +317,7 @@ export function LandingPage({ onSignIn, authError }) {
                   ].map((item) => (
                     <div
                       key={item.label}
-                      className="rounded-2xl bg-white border border-black/[0.06] p-4 shadow-xs flex flex-col items-center justify-center gap-2 text-center"
+                      className="rounded-2xl bg-white border border-black/[0.06] p-3 sm:p-4 shadow-xs flex flex-col items-center justify-center gap-1.5 sm:gap-2 text-center"
                     >
                       <item.icon className={`w-6 h-6 ${item.color}`} />
                       <span className="text-[12px] font-semibold text-[#1D1D1F]">{item.label}</span>
@@ -343,7 +348,7 @@ export function LandingPage({ onSignIn, authError }) {
       </footer>
 
       {authError && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-red-200 text-red-700 text-sm font-medium shadow-xl max-w-md flex items-center gap-3 z-50">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 sm:px-5 py-3.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-red-200 text-red-700 text-sm font-medium shadow-xl w-[calc(100%-2rem)] max-w-md flex items-center gap-3 z-50">
           <AlertTriangle className="w-5 h-5 shrink-0 text-[#FF3B30]" />
           <span>{authError}</span>
         </div>

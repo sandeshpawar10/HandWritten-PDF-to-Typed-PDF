@@ -96,8 +96,8 @@ export function TypedDocOpeningAnimation({ onComplete }) {
               </div>
             ) : (
               // Full 5-Beat Transformation Sequence
-              <div className="flex flex-col items-center">
-                <div className="relative w-80 h-52 sm:w-96 sm:h-56 flex items-center justify-center">
+              <div className="flex flex-col items-center w-full">
+                <div className="relative w-full max-w-[330px] sm:w-96 h-52 sm:h-56 flex items-center justify-center">
                   
                   {/* Beat 1 & 2: Handwritten Sheet (Left) */}
                   <motion.div
@@ -242,9 +242,9 @@ export function TypedDocOpeningAnimation({ onComplete }) {
                     {/* Sparkles / Sunburst around the typed document */}
                     <motion.div
                       className="absolute -top-3 -right-3 text-[#D99A4A]"
-                      initial={{ scale: 0, rotate: -20, opacity: 0 }}
+                      initial={{ scale: 0.85, rotate: -14, opacity: 0 }}
                       animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                      transition={{ delay: 1.2, duration: 0.4 }}
+                      transition={{ delay: 1.2, duration: 0.35 }}
                     >
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                         <path d="M12 2 L14 8 L20 10 L14 12 L12 18 L10 12 L4 10 L10 8 Z" fill="#D99A4A" />
@@ -252,9 +252,9 @@ export function TypedDocOpeningAnimation({ onComplete }) {
                     </motion.div>
                     <motion.div
                       className="absolute top-1/2 -right-4 text-[#C4853C]"
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: [0, 1.2, 1], opacity: 1 }}
-                      transition={{ delay: 1.35, duration: 0.35 }}
+                      initial={{ scale: 0.85, opacity: 0 }}
+                      animate={{ scale: [0.85, 1.12, 1], opacity: 1 }}
+                      transition={{ delay: 1.35, duration: 0.32 }}
                     >
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                         <circle cx="7" cy="7" r="3" fill="#C4853C" />

@@ -64,6 +64,8 @@ describe('Apple Design & Fluid Motion Architecture Tests', () => {
     assert.ok(css.includes('.type-display') && css.includes('.type-heading'), 'Must define optical tracking utilities');
     assert.ok(css.includes('transform: translateX(100%)'), 'Shimmer must animate GPU transform instead of left');
     assert.ok(!css.includes('to { left: 100%; }'), 'Legacy layout-triggering shimmer must be removed');
+    assert.ok(!css.includes('background-position: 200%'), 'Skeleton loader must use GPU transform rather than background-position paint');
+    assert.ok(css.includes('touch-action: manipulation'), 'Mobile touch targets must eliminate tap delay');
     assert.ok(css.includes('prefers-reduced-transparency: reduce'), 'Must handle reduced transparency');
   });
 
