@@ -4,7 +4,7 @@ import { auth } from '../lib/firebase';
 import { needsBrowserPdf } from '../lib/pdfText';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { Save, ArrowLeft, Loader2, Check, RotateCcw, BarChart3, Eye, Pencil, Download, FileText, FileType, FileDown, Menu, X, Columns, Printer } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, Check, RotateCcw, BarChart3, Eye, Pencil, Download, FileText, FileType, FileDown, X, Columns, Printer, Info } from 'lucide-react';
 import { updateDocument, saveVersion } from '../services/documents';
 import { exportToDocx, exportServerPdf, exportToTxt, printCurrentView } from '../services/export';
 import { MarkdownPreview } from './MarkdownPreview';
@@ -48,6 +48,9 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
   const [isExporting, setIsExporting] = useState(null); // tracks which format is exporting
   const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [showInspector, setShowInspector] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1280px)').matches : true
+  );
   const [pdfPageMode, setPdfPageMode] = useState(() => {
     try {
       return localStorage.getItem('typeddoc_pdf_page_mode') || 'clean-reflow';
@@ -315,45 +318,45 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
     }
   };
   const sidebarContent = (
-    <div className="space-y-6">
-      <div className="glass-card p-6">
-        <h4 className="text-sm font-bold text-[#8C7B6B] flex items-center gap-2 mb-6">
-          <Download className="w-4 h-4 text-[#8B5E3C]" /> Export
+    <div className="space-y-4">
+      <div className="rounded-2xl bg-[#F5F5F7]/80 border border-black/[0.05] p-4">
+        <h4 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] flex items-center gap-1.5 mb-3">
+          <Download className="w-3.5 h-3.5 text-[#0071E3]" /> Export
         </h4>
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <button
             onClick={() => handleExport('docx')}
             disabled={!!isExporting}
             className={cn(
-              "btn-primary w-full py-3.5 h-auto text-sm font-bold rounded-xl shadow-md hover:shadow-lg relative overflow-hidden",
+              "w-full py-2.5 px-3 text-[13px] font-medium rounded-xl bg-white border border-black/[0.08] text-[#1D1D1F] hover:bg-[#FAFAFC] shadow-2xs transition-colors flex items-center justify-center gap-2",
               isExporting && "opacity-60 cursor-wait"
             )}
           >
-            {isExporting === 'docx' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileType className="w-4 h-4 mr-2" />}
-            {isExporting === 'docx' ? 'Generating…' : 'Download DOCX'}
+            {isExporting === 'docx' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileType className="w-4 h-4 text-[#0071E3]" />}
+            {isExporting === 'docx' ? 'Generating…' : 'Export DOCX'}
           </button>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => handleExport('pdf')}
               disabled={!!isExporting}
               className={cn(
-                "bg-white/80 backdrop-blur-sm border border-[#E8DFD0] text-[#3D2E1C] hover:bg-white hover:border-[#8B5E3C]/30 rounded-xl font-bold transition-colors flex items-center justify-center py-3 gap-2 shadow-sm hover:shadow-md magnetic",
+                "bg-white border border-black/[0.08] text-[#1D1D1F] hover:bg-[#FAFAFC] rounded-xl text-[12.5px] font-medium transition-colors flex items-center justify-center py-2 gap-1.5 shadow-2xs",
                 isExporting && "opacity-60 cursor-wait"
               )}
               title="Download authentic server-rendered PDF"
             >
-              {isExporting === 'pdf' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
-              {isExporting === 'pdf' ? '…' : needsBrowserPdf(title + content) ? 'Save as PDF' : 'Server PDF'}
+              {isExporting === 'pdf' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5 text-[#FF3B30]" />}
+              {isExporting === 'pdf' ? '…' : needsBrowserPdf(title + content) ? 'Save PDF' : 'Server PDF'}
             </button>
             <button
               onClick={() => handleExport('txt')}
               disabled={!!isExporting}
               className={cn(
-                "bg-white/80 backdrop-blur-sm border border-[#E8DFD0] text-[#3D2E1C] hover:bg-white hover:border-[#8B5E3C]/30 rounded-xl font-bold transition-colors flex items-center justify-center py-3 gap-2 shadow-sm hover:shadow-md magnetic",
+                "bg-white border border-black/[0.08] text-[#1D1D1F] hover:bg-[#FAFAFC] rounded-xl text-[12.5px] font-medium transition-colors flex items-center justify-center py-2 gap-1.5 shadow-2xs",
                 isExporting && "opacity-60 cursor-wait"
               )}
             >
-              {isExporting === 'txt' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
+              {isExporting === 'txt' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5 text-[#6E6E73]" />}
               {isExporting === 'txt' ? '…' : 'TXT'}
             </button>
           </div>
@@ -363,18 +366,18 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
             onClick={() => handleExport('print')}
             disabled={!!isExporting}
             className={cn(
-              "w-full py-2.5 px-3 rounded-xl border border-[#E8DFD0] bg-[#FFFBF5]/80 hover:bg-[#E8DFD0]/40 text-[#5C4A38] text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-2xs",
+              "w-full py-2 px-3 rounded-xl border border-black/[0.06] bg-white/70 hover:bg-white text-[#424245] text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5",
               isExporting && "opacity-60 cursor-wait"
             )}
             title="Open browser print dialog for current view"
           >
-            {isExporting === 'print' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Printer className="w-3.5 h-3.5 text-[#8B5E3C]" />}
-            <span>Print Current View</span>
+            {isExporting === 'print' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Printer className="w-3.5 h-3.5 text-[#6E6E73]" />}
+            <span>Print View</span>
           </button>
 
           {/* PDF Page Mode Selector */}
-          <div className="mt-3 pt-2.5 border-t border-[#E8DFD0]/60 flex items-center justify-between text-[11px]">
-            <span className="text-[#8C7B6B] font-medium">PDF Mode:</span>
+          <div className="pt-2 border-t border-black/[0.06] flex items-center justify-between text-[11px]">
+            <span className="text-[#6E6E73] font-medium">PDF Mode</span>
             <SegmentedControl
               size="sm"
               ariaLabel="PDF layout mode"
@@ -388,7 +391,7 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
                 },
                 {
                   value: 'faithful',
-                  label: '1:1 Faithful',
+                  label: '1:1',
                   title: 'Faithful: 1:1 Page budget matching source document'
                 }
               ]}
@@ -397,39 +400,39 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
         </div>
       </div>
 
-      <div className="glass-card p-6">
-        <h4 className="text-sm font-bold text-[#8C7B6B] flex items-center gap-2 mb-6"><BarChart3 className="w-4 h-4 text-[#8B5E3C]" /> Document Stats</h4>
-        <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-[#8C7B6B]">Words</span>
-            <AnimatedCounter value={stats.words} className="text-sm text-[#3D2E1C]" />
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-[#8C7B6B]">Chars</span>
-            <AnimatedCounter value={stats.chars} className="text-sm text-[#3D2E1C]" />
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-[#8C7B6B]">Read</span>
-            <span className="text-sm font-bold text-[#3D2E1C] tabular-nums">{stats.readTime}m</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-[#8C7B6B]">Pages</span>
-            <AnimatedCounter value={stats.pages} className="text-sm text-[#3D2E1C]" />
-          </div>
-        </div>
-      </div>
-
       {/* Rare UI Rail TOC Outline */}
       {content && (
-        <div
-        >
+        <div>
           <RailTOC content={content} />
         </div>
       )}
 
+      <div className="rounded-2xl bg-[#F5F5F7]/80 border border-black/[0.05] p-4">
+        <h4 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] flex items-center gap-1.5 mb-3">
+          <BarChart3 className="w-3.5 h-3.5 text-[#0071E3]" /> Document Stats
+        </h4>
+        <div className="space-y-2.5 text-[13px]">
+          <div className="flex justify-between items-center">
+            <span className="text-[#6E6E73]">Words</span>
+            <AnimatedCounter value={stats.words} className="text-[#1D1D1F]" />
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[#6E6E73]">Chars</span>
+            <AnimatedCounter value={stats.chars} className="text-[#1D1D1F]" />
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[#6E6E73]">Read</span>
+            <span className="font-semibold text-[#1D1D1F] tabular-nums">{stats.readTime}m</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[#6E6E73]">Pages</span>
+            <AnimatedCounter value={stats.pages} className="text-[#1D1D1F]" />
+          </div>
+        </div>
+      </div>
+
       {/* Rare UI TaskList - Preflight Verification */}
-      <div
-      >
+      <div>
         <TaskList
           tasks={verificationTasks}
           onToggleTask={handleToggleTask}
@@ -437,24 +440,24 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
         />
       </div>
 
-      <div className="glass-card p-6">
-        <h4 className="text-sm font-bold text-[#8C7B6B] flex items-center gap-2 mb-6">
-          <RotateCcw className="w-4 h-4 text-[#8B5E3C]" /> History
+      <div className="rounded-2xl bg-[#F5F5F7]/80 border border-black/[0.05] p-4">
+        <h4 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] flex items-center gap-1.5 mb-3">
+          <RotateCcw className="w-3.5 h-3.5 text-[#0071E3]" /> History
         </h4>
         {versions.length === 0 ? (
-          <p className="text-sm text-[#8C7B6B] italic">No snapshots yet.</p>
+          <p className="text-[12px] text-[#86868B]">No snapshots yet.</p>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {versions.slice(0, 5).map(v => (
               <button
                 key={v.id}
                 onClick={() => setRestoreVersion(v)}
-                className="w-full group p-3.5 rounded-2xl bg-white/60 backdrop-blur-sm border border-[#E8DFD0] hover:border-[#8B5E3C]/40 hover:bg-white/80 transition-colors text-left shadow-sm hover:shadow-md"
+                className="w-full group px-3 py-2 rounded-xl bg-white border border-black/[0.06] hover:border-[#0071E3]/30 transition-colors text-left"
               >
-                <p className="text-sm font-bold text-[#3D2E1C] truncate mb-1 group-hover:text-[#8B5E3C] transition-colors">
+                <p className="text-[12.5px] font-semibold text-[#1D1D1F] truncate group-hover:text-[#0071E3] transition-colors">
                   {v.note || 'Auto Snapshot'}
                 </p>
-                <p className="text-xs font-medium text-[#8C7B6B]">
+                <p className="text-[11px] text-[#86868B] tabular-nums">
                   {v.createdAt?.toDate?.()?.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
                 </p>
               </button>
@@ -464,43 +467,50 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
       </div>
 
       {saveError && (
-        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-sm font-bold shadow-md">
+        <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
           {saveError}
         </div>
       )}
     </div>
   );
   return (
-    <div className="editor flex h-full bg-[#FAF6F0] overflow-hidden relative">
+    <div className="editor flex h-full bg-[#F5F5F7] overflow-hidden relative">
       <div ref={mainRef} className="editor-main flex-1 flex flex-col min-w-0 relative z-10">
         {/* Frosted Apple Toolbar */}
-        <header className="h-auto min-h-[68px] py-3 px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between shrink-0 gap-3">
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full sm:w-auto">
-            <button onClick={onBack} className="shrink-0 p-2 rounded-xl bg-[#FFFDF9] border border-[#3D2E1C]/10 hover:bg-[#F5F0E8] transition-colors flex items-center justify-center shadow-2xs" title="Back">
-              <ArrowLeft className="w-4 h-4 text-[#3D2E1C]" />
+        <header className="h-auto min-h-[54px] py-2.5 px-3 sm:px-5 flex flex-col sm:flex-row items-start sm:items-center justify-between shrink-0 gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0 w-full sm:w-auto">
+            <button onClick={onBack} className="lg:hidden shrink-0 p-2 rounded-lg bg-[#F5F5F7] hover:bg-[#E5E5EA] transition-colors flex items-center justify-center text-[#0071E3]" title="Back to notes" aria-label="Back to notes">
+              <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="flex flex-col min-w-0 flex-1">
               <input aria-label="Document title" type="text" value={title} onChange={e => { setTitle(e.target.value); revision.current++; setIsDirty(true); }}
-                className="text-base sm:text-lg font-sans font-bold text-[#3D2E1C] bg-transparent border-none focus:ring-0 p-0 truncate focus:outline-none tracking-[-0.015em] w-full max-w-[150px] xs:max-w-[200px] sm:max-w-none" placeholder="Untitled Document" />
-              <div className="flex items-center gap-2 mt-0.5">
+                className="text-[15px] font-semibold text-[#1D1D1F] bg-transparent border-none focus:ring-0 p-0 truncate focus:outline-none tracking-[-0.015em] w-full max-w-[180px] xs:max-w-[240px] sm:max-w-none" placeholder="Untitled Document" />
+              <div className="flex items-center gap-2">
                 <AnimatedBadge isDirty={isDirty} saveSuccess={saveSuccess} />
                 {lastSaved && !isDirty && (
-                  <span className="text-[11px] text-[#8C7B6B] font-medium truncate tabular-nums">
+                  <span className="text-[10.5px] text-[#86868B] font-medium truncate tabular-nums">
                     Saved {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 )}
               </div>
             </div>
-            
-            {/* Mobile-only menu button moved to the top row for space efficiency */}
-            <button aria-label="Export and history" aria-haspopup="dialog" onClick={() => setShowMobileMenu(true)} className="lg:hidden shrink-0 p-2 rounded-xl bg-[#FFFDF9] border border-[#3D2E1C]/10 hover:bg-[#F5F0E8] transition-colors text-[#3D2E1C] flex items-center justify-center shadow-2xs">
-              <Menu className="w-4 h-4" />
+
+            {/* Mobile Inspector button */}
+            <button
+              type="button"
+              aria-label="Export and inspector"
+              aria-haspopup="dialog"
+              onClick={() => setShowMobileMenu(true)}
+              className="lg:hidden shrink-0 p-2 rounded-lg bg-[#F5F5F7] hover:bg-[#E5E5EA] transition-colors text-[#1D1D1F] flex items-center justify-center"
+            >
+              <Info className="w-4 h-4 text-[#0071E3]" />
             </button>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+          <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
             {/* Mode Switcher */}
             <SegmentedControl
+              size="sm"
               ariaLabel="Editor view mode"
               value={mode}
               onChange={setMode}
@@ -511,39 +521,59 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
               ]}
             />
 
-            <button aria-label="Save" onClick={handleSave} disabled={isSaving || !isDirty}
+            <button
+              aria-label="Save"
+              onClick={handleSave}
+              disabled={isSaving || !isDirty}
               className={cn(
-                "shrink-0 rounded-full font-semibold text-[13px] transition-colors flex items-center justify-center py-2 px-4 h-[38px] sm:h-10 shadow-2xs",
+                "shrink-0 rounded-full font-medium text-[12.5px] transition-colors flex items-center justify-center py-1.5 px-4 h-[32px]",
                 !isDirty
-                  ? "opacity-55 cursor-not-allowed bg-[#8C7B6B] text-white/90"
-                  : "bg-[#8B5E3C] text-white hover:bg-[#7A5133]"
-              )}>
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin sm:mr-1.5" /> : saveSuccess ? <Check className="w-4 h-4 sm:mr-1.5" /> : <Save className="w-4 h-4 sm:mr-1.5" />}
+                  ? "opacity-45 cursor-not-allowed bg-[#E5E5EA] text-[#6E6E73]"
+                  : "bg-[#0071E3] text-white hover:bg-[#0077ED] shadow-2xs"
+              )}
+            >
+              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin sm:mr-1.5" /> : saveSuccess ? <Check className="w-3.5 h-3.5 sm:mr-1.5" /> : <Save className="w-3.5 h-3.5 sm:mr-1.5" />}
               <span className="save-label">{isSaving ? 'Saving' : 'Save'}</span>
             </button>
 
+            {/* Desktop Inspector Toggle (i) */}
+            <button
+              type="button"
+              onClick={() => setShowInspector((prev) => !prev)}
+              aria-label="Toggle document inspector"
+              aria-pressed={showInspector}
+              title={showInspector ? 'Hide Inspector' : 'Show Inspector'}
+              className={cn(
+                "hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-full border transition-colors shrink-0",
+                showInspector
+                  ? "bg-[#0071E3]/10 border-[#0071E3]/25 text-[#0071E3]"
+                  : "bg-white border-black/[0.08] text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              )}
+            >
+              <Info className="w-4 h-4" />
+            </button>
           </div>
         </header>
 
         {/* Paper Canvas */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-6 flex justify-center items-start">
           <div
-            className={cn("w-full min-h-full rounded-[20px] relative overflow-hidden group bg-[#FFFDF9] border border-[#3D2E1C]/8",
-              mode === 'split' ? "max-w-[1400px]" : "max-w-[850px]"
+            className={cn("w-full min-h-full rounded-2xl relative overflow-hidden group bg-white border border-black/[0.06]",
+              mode === 'split' ? "max-w-[1400px]" : "max-w-[800px]"
             )}
-            style={{ boxShadow: '0 1px 2px rgba(61,46,28,0.04), 0 12px 32px -8px rgba(61,46,28,0.08)' }}>
+            style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.04), 0 8px 28px -6px rgba(0,0,0,0.06)' }}>
             
             <div className="document-panes" data-view={mode}>
               <div className="source-pane">
                 <textarea aria-label="Markdown source" value={content}
                   onChange={e => { setContent(e.target.value); revision.current++; setIsDirty(true); setSaveSuccess(false); }}
-                  className="w-full resize-none border-none text-[#3D2E1C] leading-relaxed text-base bg-transparent font-mono"
+                  className="w-full resize-none border-none text-[#1D1D1F] leading-relaxed text-[15px] bg-transparent font-mono focus:outline-none"
                   placeholder="Type or paste markdown..." spellCheck={false} />
               </div>
               {mode !== 'edit' && (
                 <div className="reading-pane">
-                  <h1 className="font-serif font-black text-[#3D2E1C] type-heading mb-6 pb-4 border-b border-[#E8DFD0]">{title}</h1>
-                  {content?.trim() ? <MarkdownPreview content={content} /> : <p>Your document will appear here</p>}
+                  <h1 className="font-display font-bold text-[#1D1D1F] type-heading mb-6 pb-4 border-b border-black/[0.08]">{title}</h1>
+                  {content?.trim() ? <MarkdownPreview content={content} /> : <p className="text-[#6E6E73]">Your document will appear here</p>}
                 </div>
               )}
             </div>
@@ -551,8 +581,8 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
             {/* Lazy Print-Only Container — only rendered when exporting PDF */}
             {showPrintPreview && (
               <div id="pdf-export-content" className="hidden print:block absolute inset-0 bg-white p-[20mm] z-[-1] pointer-events-none opacity-0 print:opacity-100 print:z-[9999] print:relative print:p-0">
-                <div className="mb-12 pb-8 border-b border-[#3D2E1C]">
-                  <h1 className="text-4xl font-serif font-black text-[#3D2E1C] leading-tight">{title}</h1>
+                <div className="mb-12 pb-8 border-b border-[#1D1D1F]">
+                  <h1 className="text-4xl font-bold text-[#1D1D1F] leading-tight">{title}</h1>
                 </div>
                 <MarkdownPreview content={content} />
               </div>
@@ -562,14 +592,18 @@ export function Editor({ doc, onBack, versions, onDirtyChange }) {
       </div>
 
       {desktop ? (
-        <aside aria-label="Export and history" className="editor-options overflow-y-auto shrink-0 p-4">
-          {sidebarContent}
-        </aside>
+        showInspector && (
+          <aside aria-label="Document inspector" className="editor-options overflow-y-auto shrink-0 p-3.5 bg-white border-l border-black/[0.08]">
+            {sidebarContent}
+          </aside>
+        )
       ) : (
-        <Panel position="bottom" label="Export and history" open={showMobileMenu} onClose={() => setShowMobileMenu(false)}>
+        <Panel position="bottom" label="Document inspector" open={showMobileMenu} onClose={() => setShowMobileMenu(false)}>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif font-black text-lg">Export and history</h3>
-            <button aria-label="Close options" onClick={() => setShowMobileMenu(false)}><X className="mx-auto w-5 h-5" /></button>
+            <h3 className="font-semibold text-[16px] text-[#1D1D1F]">Document Inspector</h3>
+            <button aria-label="Close options" onClick={() => setShowMobileMenu(false)} className="p-1.5 rounded-full hover:bg-[#F5F5F7] text-[#6E6E73]">
+              <X className="w-4 h-4" />
+            </button>
           </div>
           {sidebarContent}
         </Panel>
@@ -599,9 +633,9 @@ function AnimatedBadge({ isDirty, saveSuccess }) {
   if (!isDirty && !saveSuccess) return null;
   return (
     <div
-      className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium tracking-wide",
-        isDirty ? "bg-amber-100 text-amber-700 border border-amber-200" : "bg-[#5B8C5A]/10 text-[#5B8C5A] border border-[#5B8C5A]/20")}>
-      <div className={cn("w-1.5 h-1.5 rounded-full", isDirty ? "bg-amber-500 animate-pulse" : "bg-[#5B8C5A]")} />
+      className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-medium",
+        isDirty ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-[#34C759]/10 text-[#248A3D] border border-[#34C759]/25")}>
+      <div className={cn("w-1.5 h-1.5 rounded-full", isDirty ? "bg-amber-500 animate-pulse" : "bg-[#34C759]")} />
       {isDirty ? 'Unsaved' : 'Saved'}
     </div>
   );
@@ -615,7 +649,8 @@ Editor.propTypes = {
     content: PropTypes.string
   }),
   onBack: PropTypes.func,
-  versions: PropTypes.array
+  versions: PropTypes.array,
+  onDirtyChange: PropTypes.func
 };
 
 AnimatedBadge.propTypes = {

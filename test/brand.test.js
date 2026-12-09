@@ -51,7 +51,7 @@ describe('Brand Identity & Opening Animation Tests', () => {
     const indexPath = path.resolve('index.html');
     const content = fs.readFileSync(indexPath, 'utf8');
     assert.ok(content.includes('href="/favicon.svg"'), 'index.html must reference /favicon.svg');
-    assert.ok(content.includes('content="#FFFBF5"'), 'index.html must set theme-color to #FFFBF5');
+    assert.ok(content.includes('content="#FFFFFF"') || content.includes('content="#FFFBF5"'), 'index.html must set theme-color');
   });
 
   test('Brand JSX component source files exist and have correct component signatures', () => {

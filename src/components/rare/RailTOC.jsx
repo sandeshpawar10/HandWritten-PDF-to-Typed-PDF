@@ -71,14 +71,14 @@ export function RailTOC({
     <nav
       aria-label="Document outline"
       className={cn(
-        "p-4 rounded-2xl bg-[#FFFBF5]/90 border border-[#E8DFD0] backdrop-blur-sm shadow-sm text-xs font-sans",
+        "p-4 rounded-2xl bg-white/90 border border-black/[0.08] backdrop-blur-sm shadow-2xs text-xs font-sans",
         className
       )}
     >
-      <div className="flex items-center gap-2 pb-3 mb-3 border-b border-[#E8DFD0] text-[#8B5E3C] font-bold">
-        <Bookmark className="w-4 h-4" />
+      <div className="flex items-center gap-2 pb-3 mb-3 border-b border-black/[0.06] text-[#1D1D1F] font-semibold">
+        <Bookmark className="w-4 h-4 text-[#0071E3]" />
         <span className="uppercase tracking-wider text-[10px]">Contents</span>
-        <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-[#8B5E3C]/10 font-mono">
+        <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] font-mono">
           {headings.length}
         </span>
       </div>
@@ -97,15 +97,15 @@ export function RailTOC({
                 className={cn(
                   "w-full text-left py-1.5 px-2 rounded-lg transition-colors flex items-center gap-1.5 group",
                   isActive
-                    ? "bg-[#8B5E3C]/10 text-[#8B5E3C] font-bold shadow-2xs"
-                    : "text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8]"
+                    ? "bg-[#0071E3]/10 text-[#0071E3] font-semibold"
+                    : "text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/[0.04]"
                 )}
                 aria-current={isActive ? 'true' : undefined}
               >
                 <div
                   className={cn(
                     "w-1.5 h-1.5 rounded-full shrink-0 transition-colors",
-                    isActive ? "bg-[#8B5E3C]" : "bg-[#D4C9B8] group-hover:bg-[#8C7B6B]"
+                    isActive ? "bg-[#0071E3]" : "bg-[#D1D1D6] group-hover:bg-[#6E6E73]"
                   )}
                 />
                 <span className="truncate leading-tight">{item.label}</span>

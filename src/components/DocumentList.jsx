@@ -1,18 +1,28 @@
 import { useState } from 'react';
-import { FileText, FileImage, ChevronRight, Table2, Plus } from 'lucide-react';
+import PropTypes from 'prop-types';
+import { FileText, FileImage, Table2, Plus } from 'lucide-react';
 import { deleteDocument } from '../services/documents';
 import { toast } from './Toast';
 import { DeleteButton } from './rare';
 import { addNotification } from '../lib/notifications';
 import { TypedDocMark } from './brand/TypedDocMark';
 import { SegmentedControl } from './SegmentedControl';
+import { cn } from '../lib/utils';
 
-export function DocumentList({ documents, onSelect, loading = false, onUploadClick }) {
+export function DocumentList({
+  documents,
+  selectedId,
+  onSelect,
+  onDeleted,
+  loading = false,
+  onUploadClick
+}) {
   const [sortBy, setSortBy] = useState('date');
 
   const handleDelete = async (id, title) => {
     try {
       await deleteDocument(id);
+      onDeleted?.(id);
       addNotification({
         title: 'Document deleted',
         message: `"${title || 'Untitled Document'}" was removed.`,
@@ -28,21 +38,12 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {[1, 2, 3].map((n) => (
-          <div key={n} className="glass-card p-6 animate-pulse">
-            <div className="flex items-start justify-between mb-6">
-              <div className="w-14 h-14 rounded-2xl bg-[#E8DFD0]/60" />
-            </div>
-            <div className="h-6 bg-[#E8DFD0]/60 rounded-lg w-3/4 mb-3" />
-            <div className="space-y-2 mb-6">
-              <div className="h-3.5 bg-[#E8DFD0]/40 rounded w-full" />
-              <div className="h-3.5 bg-[#E8DFD0]/40 rounded w-4/5" />
-            </div>
-            <div className="pt-4 border-t border-[#E8DFD0]/50 flex items-center justify-between">
-              <div className="h-4 bg-[#E8DFD0]/40 rounded w-1/3" />
-              <div className="h-4 bg-[#E8DFD0]/40 rounded w-1/4" />
-            </div>
+      <div className="p-3 space-y-2">
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className="p-3 rounded-xl bg-[#F5F5F7]/70 animate-pulse space-y-2">
+            <div className="h-4 bg-black/[0.07] rounded w-3/4" />
+            <div className="h-3 bg-black/[0.05] rounded w-full" />
+            <div className="h-2.5 bg-black/[0.04] rounded w-1/2" />
           </div>
         ))}
       </div>
@@ -67,21 +68,24 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
 
   if (documents.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-28 text-center">
-        <div className="relative w-20 h-20 rounded-[22px] bg-[#FFFDF9] border border-[#3D2E1C]/8 flex items-center justify-center mb-6 shadow-md">
-          <TypedDocMark size={40} glow />
+      <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
+        <div className="w-16 h-16 rounded-2xl bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center mb-4 shadow-2xs">
+          <TypedDocMark size={36} />
         </div>
-        <h3 className="text-xl font-sans font-bold text-[#3D2E1C] type-heading mb-2">No documents yet</h3>
-        <p className="text-[13.5px] text-[#6B5D4F] max-w-xs font-normal leading-relaxed mb-6">
-          Upload your handwritten notes to transform them into crisp, formatted documents.
+        <h3 className="text-[16px] font-semibold text-[#1D1D1F] tracking-[-0.015em] mb-1.5">
+          No documents yet
+        </h3>
+        <p className="text-[12.5px] text-[#6E6E73] max-w-[220px] leading-relaxed mb-5">
+          Upload handwritten notes to convert them into clean digital documents.
         </p>
         {onUploadClick && (
           <button
+            type="button"
             onClick={onUploadClick}
-            className="btn-primary px-5 py-2.5 rounded-full text-[13.5px] font-semibold inline-flex items-center gap-2"
+            className="btn-primary px-4 py-2 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
-            Upload Your First Document
+            Upload Notes
           </button>
         )}
       </div>
@@ -89,29 +93,29 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
   }
 
   return (
-    <div className="space-y-6">
-      {/* Sort controls */}
-      <div className="flex items-center gap-3 flex-wrap justify-between">
-        <span className="text-[11px] font-semibold text-[#8C7B6B] uppercase type-label">All Notes</span>
-        <div className="flex items-center gap-2.5">
-          <span className="text-[11px] font-medium text-[#8C7B6B]">Sort</span>
-          <SegmentedControl
-            size="sm"
-            ariaLabel="Sort documents by"
-            value={sortBy}
-            onChange={setSortBy}
-            className="bg-[#EFE7DA]/75 border-[#3D2E1C]/8 shadow-none"
-            options={[
-              { value: 'date', label: 'Date' },
-              { value: 'name', label: 'Name' },
-              { value: 'words', label: 'Words' }
-            ]}
-          />
-        </div>
+    <div className="flex flex-col">
+      {/* Compact Apple Sort Segmented Control */}
+      <div className="px-3 py-2 border-b border-black/[0.05] flex items-center justify-between gap-2 bg-white/80">
+        <span className="text-[11px] font-medium text-[#6E6E73] tabular-nums">
+          {sorted.length} {sorted.length === 1 ? 'note' : 'notes'}
+        </span>
+        <SegmentedControl
+          size="sm"
+          ariaLabel="Sort documents by"
+          value={sortBy}
+          onChange={setSortBy}
+          options={[
+            { value: 'date', label: 'Date' },
+            { value: 'name', label: 'Name' },
+            { value: 'words', label: 'Words' }
+          ]}
+        />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      {/* Apple Notes Compact List Rows */}
+      <div className="p-2 space-y-1">
         {sorted.map(doc => {
+          const isSelected = doc.id === selectedId;
           const ext = doc.originalFileName?.split('.').pop()?.toLowerCase() || 'doc';
           const isImage = ['png', 'jpg', 'jpeg', 'webp'].includes(ext);
           const TypeIcon = isImage ? FileImage : FileText;
@@ -119,61 +123,59 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
           const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
           const date = doc.updatedAt?.toDate?.();
           const hasTable = content.includes('|---') || content.includes('| ---');
+          const snippet = content.slice(0, 100).replace(/[#*_|`>-]/g, '').trim();
 
           return (
             <div
               key={doc.id}
               onClick={() => { if (!doc.deleting) onSelect(doc); }}
-              className="glass-card cursor-pointer p-5 group relative"
+              className={cn(
+                'group relative rounded-xl px-3 py-2.5 cursor-pointer border transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+                isSelected
+                  ? 'bg-[#0071E3]/[0.09] border-[#0071E3]/20'
+                  : 'bg-transparent border-transparent hover:bg-[#F5F5F7]'
+              )}
             >
-              <div className="relative z-10">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#F5F0E8] border border-[#3D2E1C]/8 flex items-center justify-center group-hover:bg-[#EFE6D8] transition-colors duration-150">
-                      <TypeIcon className="w-4.5 h-4.5 text-[#8B5E3C]" />
-                    </div>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#8B5E3C] bg-[#8B5E3C]/[0.08] uppercase tracking-wider">{ext}</span>
-                  </div>
-                  <div
-                    onClick={(e) => { e.stopPropagation(); }}
-                    onPointerDown={(e) => { e.stopPropagation(); }}
-                    className="relative z-30"
-                  >
-                    <DeleteButton
-                      onConfirm={() => handleDelete(doc.id, doc.title)}
-                      aria-label={`Delete ${doc.title || 'document'}`}
-                      className="opacity-100"
-                    />
-                  </div>
-                </div>
-
-                <h4 className="font-sans font-bold text-[16.5px] text-[#3D2E1C] type-heading mb-2 pr-2 group-hover:text-[#8B5E3C] transition-colors duration-150">
-                  <button type="button" disabled={doc.deleting} className="text-left w-full filename">
+              <div className="flex items-start justify-between gap-2 mb-0.5">
+                <h4 className={cn(
+                  'text-[13.5px] font-semibold tracking-[-0.01em] truncate flex-1',
+                  isSelected ? 'text-[#0071E3]' : 'text-[#1D1D1F]'
+                )}>
+                  <button type="button" disabled={doc.deleting} className="text-left w-full truncate">
                     {doc.title || 'Untitled Document'}
                   </button>
-                  {doc.deleting && <span className="block text-xs font-medium text-[#8C7B6B] mt-1">Deletion pending…</span>}
                 </h4>
 
-                <p className="text-[13px] text-[#6B5D4F] line-clamp-2 leading-relaxed mb-5 font-normal">
-                  {(doc.content || '').slice(0, 120).replace(/[#*_|`>-]/g, '')}...
-                </p>
-
-                <div className="flex items-center justify-between pt-3.5 border-t border-[#3D2E1C]/8 tabular-nums">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11.5px] font-medium text-[#8C7B6B]">
-                      {wordCount.toLocaleString()} words
-                    </span>
-                    {hasTable && (
-                      <span className="inline-flex items-center text-[#C4853C]" title="Contains tables">
-                        <Table2 className="w-3.5 h-3.5" />
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#8C7B6B]">
-                    {date && date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    <ChevronRight className="w-3.5 h-3.5 text-[#8B5E3C] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 motion-reduce:transition-none" />
-                  </div>
+                <div
+                  onClick={(e) => { e.stopPropagation(); }}
+                  onPointerDown={(e) => { e.stopPropagation(); }}
+                  className={cn(
+                    'relative z-20 shrink-0 transition-opacity duration-150',
+                    isSelected ? 'opacity-100' : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100'
+                  )}
+                >
+                  <DeleteButton
+                    onConfirm={() => handleDelete(doc.id, doc.title)}
+                    aria-label={`Delete ${doc.title || 'document'}`}
+                  />
                 </div>
+              </div>
+
+              {doc.deleting ? (
+                <p className="text-[11.5px] text-[#FF3B30] font-medium">Deletion pending…</p>
+              ) : (
+                <p className="text-[12px] text-[#6E6E73] truncate leading-snug mb-1.5">
+                  {snippet || 'Empty document'}
+                </p>
+              )}
+
+              <div className="flex items-center justify-between text-[11px] text-[#86868B] tabular-nums">
+                <div className="flex items-center gap-1.5">
+                  <TypeIcon className="w-3 h-3 shrink-0" />
+                  <span>{date ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Recent'}</span>
+                  {hasTable && <Table2 className="w-3 h-3 text-[#0071E3]" title="Contains tables" />}
+                </div>
+                <span className="font-medium">{wordCount.toLocaleString()} words</span>
               </div>
             </div>
           );
@@ -182,3 +184,12 @@ export function DocumentList({ documents, onSelect, loading = false, onUploadCli
     </div>
   );
 }
+
+DocumentList.propTypes = {
+  documents: PropTypes.array.isRequired,
+  selectedId: PropTypes.string,
+  onSelect: PropTypes.func.isRequired,
+  onDeleted: PropTypes.func,
+  loading: PropTypes.bool,
+  onUploadClick: PropTypes.func
+};

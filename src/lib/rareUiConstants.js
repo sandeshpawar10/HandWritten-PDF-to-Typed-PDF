@@ -6,10 +6,10 @@
 
 export const DEFAULT_AI_STATES = {
   queued: { label: 'Queued', color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200' },
-  reading: { label: 'Reading document', color: 'text-[#8B5E3C]', bg: 'bg-[#8B5E3C]/10', border: 'border-[#8B5E3C]/20', spin: true },
-  ocr: { label: 'Recognizing handwriting', color: 'text-blue-700', bg: 'bg-blue-50', border: 'border-blue-200', spin: true },
-  transcribing: { label: 'Recognizing handwriting', color: 'text-blue-700', bg: 'bg-blue-50', border: 'border-blue-200', spin: true },
-  verifying: { label: 'Verifying equations & tables', color: 'text-purple-700', bg: 'bg-purple-50', border: 'border-purple-200', spin: true },
+  reading: { label: 'Reading document', color: 'text-[#0071E3]', bg: 'bg-[#0071E3]/10', border: 'border-[#0071E3]/20', spin: true },
+  ocr: { label: 'Recognizing handwriting', color: 'text-[#0071E3]', bg: 'bg-[#0071E3]/10', border: 'border-[#0071E3]/20', spin: true },
+  transcribing: { label: 'Recognizing handwriting', color: 'text-[#0071E3]', bg: 'bg-[#0071E3]/10', border: 'border-[#0071E3]/20', spin: true },
+  verifying: { label: 'Verifying equations & tables', color: 'text-indigo-700', bg: 'bg-indigo-50', border: 'border-indigo-200', spin: true },
   formatting: { label: 'Building server PDF', color: 'text-[#C4853C]', bg: 'bg-[#C4853C]/10', border: 'border-[#C4853C]/20', spin: true },
   done: { label: 'Ready', color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200' },
   completed: { label: 'Ready', color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200' },

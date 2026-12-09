@@ -58,7 +58,7 @@ export function ChunkedProgressBar({ progress }) {
   return (
     <div className="w-full space-y-4" aria-live="polite">
       {/* Rare UI Step Player Timeline */}
-      <div className="hidden sm:block px-1 py-1 rounded-2xl bg-white/60 border border-[#E8DFD0]/60">
+      <div className="hidden sm:block px-1 py-1 rounded-2xl bg-[#F5F5F7] border border-black/[0.06]">
         <StepPlayer
           activeStepIndex={activeStageIndex}
           isError={progress?.status === 'error'}
@@ -67,15 +67,15 @@ export function ChunkedProgressBar({ progress }) {
 
       {/* Progress Bar */}
       <div
-        className="relative w-full bg-[#E8DFD0] rounded-full h-5 overflow-hidden shadow-inner"
+        className="relative w-full bg-[#E5E5EA] rounded-full h-5 overflow-hidden"
         role="progressbar" aria-label="Conversion progress"
         aria-valuenow={safePercent}
         aria-valuemin="0"
         aria-valuemax="100"
       >
-        <div className="progress-fill absolute inset-0 origin-left bg-gradient-to-r from-[#8B5E3C] to-[#C4853C]"
+        <div className="progress-fill absolute inset-0 origin-left bg-[#0071E3]"
           style={{ transform: 'scaleX(' + visualPercent / 100 + ')' }} />
-        <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 flex items-center px-2 rounded-full bg-[#563920] text-xs tabular-nums font-bold text-white">
+        <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 flex items-center px-2 rounded-full bg-[#1D1D1F]/80 text-xs tabular-nums font-semibold text-white">
           {safePercent}%
         </span>
       </div>
@@ -103,8 +103,8 @@ export function ChunkedProgressBar({ progress }) {
         <div className={cn(
           "text-[11px] px-3 py-2 rounded-xl border transition-colors duration-200 font-medium flex items-center gap-2 break-words leading-relaxed",
           message.includes('Resuming') || message.includes('limit') || message.includes('quota') || message.includes('busy') || message.includes('high demand')
-            ? "bg-[#FFF8EE] text-[#8B4A17] border-[#D99A4A]/50 shadow-sm"
-            : "text-[#6B5D4F] bg-[#FFFBF5] border-[#E8DFD0]"
+            ? "bg-amber-50 text-amber-800 border-amber-200 shadow-2xs"
+            : "text-[#6E6E73] bg-[#F5F5F7] border-black/[0.06]"
         )}>
           <span>{message}</span>
         </div>

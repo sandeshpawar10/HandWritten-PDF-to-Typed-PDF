@@ -49,18 +49,18 @@ export function SegmentedControl({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        'relative inline-flex items-center rounded-2xl bg-[#F5F0E8]/90 border border-[#E8DFD0] shadow-inner select-none',
-        size === 'sm' ? 'p-0.5 rounded-xl' : 'p-1',
+        'relative inline-flex items-center rounded-xl bg-[#E5E5EA]/75 border border-black/[0.04] select-none',
+        size === 'sm' ? 'p-0.5 rounded-[10px]' : 'p-1',
         className
       )}
     >
-      {/* Sliding warm-paper active pill */}
+      {/* Sliding pure-white Apple active pill */}
       {indicator.ready && (
         <span
           aria-hidden="true"
           className={cn(
-            'absolute top-1 bottom-1 left-0 bg-[#FFFBF5] border border-[#E8DFD0]/90 shadow-xs pointer-events-none',
-            size === 'sm' ? 'top-0.5 bottom-0.5 rounded-[10px]' : 'rounded-xl',
+            'absolute top-1 bottom-1 left-0 bg-white border border-black/[0.04] shadow-xs pointer-events-none',
+            size === 'sm' ? 'top-0.5 bottom-0.5 rounded-[8px]' : 'rounded-[10px]',
             'transition-[transform,width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
             'motion-reduce:transition-none [html[data-input=keyboard]_&]:transition-none'
           )}
@@ -86,11 +86,11 @@ export function SegmentedControl({
             title={opt.title}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'relative z-10 inline-flex items-center justify-center gap-1.5 font-bold transition-colors duration-150',
+              'relative z-10 inline-flex items-center justify-center gap-1.5 font-medium transition-colors duration-150',
               size === 'sm'
-                ? 'px-2.5 py-1 text-[10px] rounded-[10px] min-h-[28px] min-w-[44px]'
-                : 'px-3 sm:px-4 py-2 text-[11px] sm:text-xs rounded-xl',
-              isActive ? 'text-[#8B5E3C]' : 'text-[#8C7B6B] hover:text-[#3D2E1C]',
+                ? 'px-2.5 py-1 text-[11px] rounded-[8px] min-h-[28px] min-w-[44px]'
+                : 'px-3 sm:px-3.5 py-1.5 text-[12px] rounded-[10px]',
+              isActive ? 'text-[#1D1D1F] font-semibold' : 'text-[#6E6E73] hover:text-[#1D1D1F]',
               opt.hiddenClass,
               buttonClassName
             )}

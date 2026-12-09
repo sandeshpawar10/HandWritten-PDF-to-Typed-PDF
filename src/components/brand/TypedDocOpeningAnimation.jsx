@@ -67,7 +67,7 @@ export function TypedDocOpeningAnimation({ onComplete }) {
           className="fixed inset-0 z-[9999] flex flex-col items-center justify-center select-none overflow-hidden"
           style={{
             background:
-              'radial-gradient(circle at 50% 42%, rgba(196, 133, 60, 0.14), transparent 42%), linear-gradient(135deg, #F5F0E8 0%, #FFFBF5 55%, #E8DFD0 100%)'
+              'radial-gradient(circle at 50% 42%, rgba(0, 113, 227, 0.06), transparent 45%), linear-gradient(180deg, #FFFFFF 0%, #F5F5F7 100%)'
           }}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -76,7 +76,7 @@ export function TypedDocOpeningAnimation({ onComplete }) {
           {/* Skip button for keyboard & quick navigation */}
           <button
             onClick={handleFinish}
-            className="absolute top-6 right-6 px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#8C7B6B] hover:text-[#3D2E1C] bg-white/70 hover:bg-white border border-[#E8DFD0] shadow-sm backdrop-blur-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#C4853C] focus:ring-offset-2 z-20 cursor-pointer"
+            className="absolute top-6 right-6 px-3.5 py-1.5 rounded-full text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] bg-white/80 hover:bg-white border border-black/[0.08] shadow-2xs backdrop-blur-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#0071E3] focus:ring-offset-2 z-20 cursor-pointer"
           >
             Skip intro <span className="opacity-50 text-[10px] ml-1">(Esc)</span>
           </button>
@@ -87,10 +87,10 @@ export function TypedDocOpeningAnimation({ onComplete }) {
               // Reduced motion: Clean, static brand lockup
               <div className="flex flex-col items-center gap-4">
                 <TypedDocMark size={64} glow />
-                <h1 className="font-serif font-black text-4xl text-[#3D2E1C] tracking-tight">
+                <h1 className="font-sans font-semibold text-4xl text-[#1D1D1F] tracking-[-0.025em]">
                   TypedDoc
                 </h1>
-                <p className="text-sm font-medium text-[#8C7B6B]">
+                <p className="text-sm font-normal text-[#6E6E73]">
                   Handwritten to Typed Documents
                 </p>
               </div>
@@ -281,14 +281,14 @@ export function TypedDocOpeningAnimation({ onComplete }) {
                   >
                     <TypedDocMark size={34} glow />
                   </motion.div>
-                  <span className="font-serif font-black text-3xl sm:text-4xl text-[#3D2E1C] tracking-tight">
+                  <span className="font-sans font-semibold text-3xl sm:text-4xl text-[#1D1D1F] tracking-[-0.025em]">
                     TypedDoc
                   </span>
                 </motion.div>
 
                 {/* Subtitle crossfade */}
                 <motion.p
-                  className="mt-2 text-xs sm:text-sm font-medium text-[#8C7B6B]"
+                  className="mt-2 text-xs sm:text-sm font-normal text-[#6E6E73]"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 1.7, duration: 0.4 }}

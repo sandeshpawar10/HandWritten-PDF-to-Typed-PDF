@@ -82,10 +82,10 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
       <div
       >
         <div {...getRootProps({ role: 'button', 'aria-label': 'Choose PDFs or images' })} className={cn(
-          "relative rounded-[24px] border border-dashed p-8 sm:p-14 md:p-20 text-center cursor-pointer overflow-hidden group backdrop-blur-md",
+          "relative rounded-[24px] border border-dashed p-8 sm:p-14 md:p-20 text-center cursor-pointer overflow-hidden group",
           isDragActive
-            ? "border-[#C4853C] bg-gradient-to-br from-[#8B5E3C]/10 to-[#C4853C]/5 shadow-xl"
-            : "border-[#C4853C]/35 bg-[#FFFDF9]/85 hover:border-[#8B5E3C]/60 hover:bg-[#FFFDF9] shadow-[0_1px_2px_rgba(61,46,28,0.04),0_12px_32px_-8px_rgba(61,46,28,0.07)]",
+            ? "border-[#0071E3] bg-[#0071E3]/[0.05] shadow-lg"
+            : "border-black/[0.16] bg-white hover:border-[#0071E3]/60 hover:bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-6px_rgba(0,0,0,0.05)]",
           "transition-[border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
         )}>
           <input {...getInputProps()} />
@@ -96,30 +96,30 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
               {/* Handwritten note preview */}
               <div
                 className={cn(
-                  "w-12 h-16 sm:w-14 sm:h-18 rounded-lg bg-[#F6EEDF] border border-[#DECFB5] shadow-md p-2 flex flex-col justify-between transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                  "w-12 h-16 sm:w-14 sm:h-18 rounded-lg bg-[#F5F5F7] border border-black/[0.08] shadow-sm p-2 flex flex-col justify-between transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
                   isDragActive ? "-translate-x-2 -rotate-6 scale-105" : "-rotate-2"
                 )}
               >
                 <div className="space-y-1 mt-0.5">
-                  <div className="h-1 w-full bg-[#3D2E1C]/60 rounded-full" />
-                  <div className="h-1 w-4/5 bg-[#3D2E1C]/50 rounded-full" />
-                  <div className="h-1 w-2/3 bg-[#3D2E1C]/40 rounded-full" />
+                  <div className="h-1 w-full bg-[#1D1D1F]/55 rounded-full" />
+                  <div className="h-1 w-4/5 bg-[#1D1D1F]/40 rounded-full" />
+                  <div className="h-1 w-2/3 bg-[#1D1D1F]/30 rounded-full" />
                 </div>
-                <div className="text-[7px] font-mono text-[#9C8A76] uppercase">Note</div>
+                <div className="text-[7px] font-mono text-[#86868B] uppercase">Note</div>
               </div>
 
               {/* Transformation arrow with amber glow */}
               <div
                 className={cn(
-                  "relative flex items-center justify-center text-[#C4853C] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                  "relative flex items-center justify-center text-[#D9822B] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
                   isDragActive && "scale-110 -translate-y-0.5"
                 )}
               >
                 <svg width="32" height="24" viewBox="0 0 32 24" fill="none" className="overflow-visible">
                   <path
                     d="M 4 18 C 6 10, 16 8, 26 10 L 22 6 L 30 11 L 22 16 L 24 12 C 16 11, 8 13, 6 20 Z"
-                    fill={isDragActive ? "#D99A4A" : "#C4853C"}
-                    className={isDragActive ? "drop-shadow-[0_2px_8px_rgba(217,154,74,0.6)]" : ""}
+                    fill={isDragActive ? "#E6932E" : "#D9822B"}
+                    className={isDragActive ? "drop-shadow-[0_2px_8px_rgba(230,147,46,0.5)]" : ""}
                   />
                 </svg>
               </div>
@@ -127,7 +127,7 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
               {/* Brand typed document preview */}
               <div
                 className={cn(
-                  "w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden flex items-center justify-center relative shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                  "w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border border-black/[0.08] flex items-center justify-center relative shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
                   isDragActive && "translate-x-2 rotate-2 scale-105"
                 )}
               >
@@ -139,10 +139,10 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
               </div>
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-sans font-bold text-[#3D2E1C] type-heading mb-2">
+            <h3 className="text-xl sm:text-2xl font-sans font-semibold text-[#1D1D1F] type-heading mb-2">
               {isDragActive ? "Release to transform" : "Drop your handwritten notes"}
             </h3>
-            <p className="text-xs sm:text-sm text-[#6B5D4F] max-w-sm font-normal leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#6E6E73] max-w-sm font-normal leading-relaxed">
               Supports PDF and image files (up to 10 files, {MAX_FILE_SIZE_MB} MiB each)
             </p>
 
@@ -153,9 +153,9 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
               ].map(f => (
                 <span
                   key={f.label}
-                  className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-[#6B5D4F] border border-[#3D2E1C]/10 bg-[#FAF6F0]/90 flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] border border-black/[0.08] bg-[#F5F5F7] flex items-center gap-1.5"
                 >
-                  <f.icon className="w-3.5 h-3.5 text-[#8B5E3C]" />
+                  <f.icon className="w-3.5 h-3.5 text-[#0071E3]" />
                   {f.label}
                 </span>
               ))}
@@ -166,21 +166,21 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
 
       {/* Conversion Feed */}
       {total > 0 && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between flex-wrap gap-2 px-2">
-            <h4 className="text-sm font-bold text-[#8C7B6B] flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#8B5E3C]" />
+        <div className="space-y-5">
+          <div className="flex items-center justify-between flex-wrap gap-2 px-1">
+            <h4 className="text-sm font-semibold text-[#1D1D1F] flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#0071E3]" />
               Conversion Progress
             </h4>
-            <div className="flex gap-2 sm:gap-5">
+            <div className="flex gap-2 sm:gap-3">
               {processing > 0 && (
-                <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#C4853C]/10 border border-[#C4853C]/20">
-                  <div className="w-2 h-2 rounded-full bg-[#C4853C]"/>
-                  <span className="text-[11px] sm:text-xs font-bold text-[#C4853C]">{processing} active</span>
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0071E3]/10 border border-[#0071E3]/20">
+                  <div className="w-2 h-2 rounded-full bg-[#0071E3]"/>
+                  <span className="text-[11px] sm:text-xs font-semibold text-[#0071E3] tabular-nums">{processing} active</span>
                 </div>
               )}
-              <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/60 backdrop-blur-sm border border-[#E8DFD0]">
-                <span className="text-[11px] sm:text-xs font-bold text-[#8C7B6B] flex items-center gap-1">
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-black/[0.08]">
+                <span className="text-[11px] sm:text-xs font-semibold text-[#6E6E73] tabular-nums">
                   {completed}/{total} completed
                 </span>
               </div>
@@ -202,11 +202,11 @@ export function FileUpload({ onFilesAdded, jobs, onRemoveJob, onRetryJob, onPrev
 }
 
 const statusConfig = {
-  saving: { label: "Saving", icon: Loader2, color: "text-[#C4853C]" },
-  pending:    { label: 'Queued',     icon: Clock,         color: 'text-[#8C7B6B]',  bg: 'bg-[#8C7B6B]/10' },
-  converting: { label: 'Processing', icon: Loader2,       color: 'text-[#C4853C]',  bg: 'bg-[#C4853C]/10' },
-  completed:  { label: 'Done',       icon: CheckCircle2,  color: 'text-[#5B8C5A]',  bg: 'bg-[#5B8C5A]/10' },
-  failed:     { label: 'Error',      icon: AlertCircle,   color: 'text-[#C25B4E]',  bg: 'bg-[#C25B4E]/10' },
+  saving:     { label: "Saving",     icon: Loader2,      color: "text-[#0071E3]" },
+  pending:    { label: 'Queued',     icon: Clock,        color: 'text-[#6E6E73]',  bg: 'bg-[#F5F5F7] border-black/[0.06]' },
+  converting: { label: 'Processing', icon: Loader2,      color: 'text-[#0071E3]',  bg: 'bg-[#0071E3]/10 border-[#0071E3]/20' },
+  completed:  { label: 'Done',       icon: CheckCircle2, color: 'text-[#34C759]',  bg: 'bg-[#34C759]/10 border-[#34C759]/20' },
+  failed:     { label: 'Error',      icon: AlertCircle,  color: 'text-[#FF3B30]',  bg: 'bg-[#FF3B30]/10 border-[#FF3B30]/20' },
 };
 
 // The queue publishes snapshots. Passing the individual fields lets React
@@ -217,7 +217,7 @@ const UploadRow = memo(function UploadRow({ onFilesAdded, onPreview, onRemoveJob
   const TypeIcon = getFileIcon(job.file.name);
   return (
     <div
-      className="upload-job glass-card p-4 sm:p-5 flex flex-col gap-3 group hover:shadow-xl transition-shadow"
+      className="upload-job glass-card p-4 sm:p-5 flex flex-col gap-3 group transition-shadow"
     >
       {/* Top Tier: File Info on Left, Status Badge & Actions on Right */}
       <div className="upload-row flex items-center justify-between gap-3 w-full">
@@ -225,20 +225,20 @@ const UploadRow = memo(function UploadRow({ onFilesAdded, onPreview, onRemoveJob
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <div
             className={cn(
-              "w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 border transition-colors",
+              "w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border transition-colors",
               cfg.bg,
               job.status === 'converting' && "animate-pulse"
             )}
           >
-            <TypeIcon className={cn("w-5 h-5 sm:w-6 sm:h-6", cfg.color)} />
+            <TypeIcon className={cn("w-5 h-5", cfg.color)} />
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="text-xs sm:text-sm font-bold text-[#3D2E1C] filename" title={job.file.name}>
+            <p className="text-xs sm:text-sm font-semibold text-[#1D1D1F] filename" title={job.file.name}>
               {job.file.name}
             </p>
-            <span className="text-[10px] sm:text-[11px] font-semibold text-[#8C7B6B] flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#8C7B6B]/60" />
+            <span className="text-[11px] font-medium text-[#86868B] flex items-center gap-1.5 mt-0.5 tabular-nums">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#86868B]/60" />
               {(job.file.size / 1024 / 1024).toFixed(2)} MB
             </span>
           </div>
@@ -248,13 +248,18 @@ const UploadRow = memo(function UploadRow({ onFilesAdded, onPreview, onRemoveJob
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Status Badge using Rare UI Inline AI Status */}
           {job.status === 'saving' || job.status === 'converting' ? (
-            <span role="status" className="text-sm font-semibold">{cfg.label}…</span>
+            <span role="status" className="text-xs sm:text-sm font-semibold text-[#0071E3]">{cfg.label}…</span>
           ) : (
             <InlineAIStatus state={job.status === 'pending' ? 'queued' : job.status} />
           )}
           {job.content && (
-            <button type="button" aria-label={`Preview ${job.file.name}`} onClick={() => onPreview(job)}>
-              <Eye className="w-5 h-5" />
+            <button
+              type="button"
+              aria-label={`Preview ${job.file.name}`}
+              onClick={() => onPreview(job)}
+              className="min-w-[36px] min-h-[36px] p-2 rounded-xl bg-white border border-black/[0.08] text-[#6E6E73] hover:text-[#0071E3] hover:bg-[#0071E3]/8 transition-colors flex items-center justify-center"
+            >
+              <Eye className="w-4 h-4" />
             </button>
           )}
 
@@ -277,8 +282,8 @@ const UploadRow = memo(function UploadRow({ onFilesAdded, onPreview, onRemoveJob
               title={job.formattedPdf ? "Download server-formatted PDF" : "Save as PDF"}
               aria-label="Download formatted PDF"
               className={cn(
-                "min-w-[36px] min-h-[36px] p-2 rounded-xl bg-white/90 border border-[#E8DFD0] transition-colors shadow-xs flex items-center justify-center",
-                "hover:bg-[#8B5E3C]/10 text-[#8C7B6B]"
+                "min-w-[36px] min-h-[36px] p-2 rounded-xl bg-white border border-black/[0.08] transition-colors flex items-center justify-center",
+                "hover:bg-[#0071E3]/8 hover:text-[#0071E3] text-[#6E6E73]"
               )}
             >
               <Download className="w-4 h-4" />
@@ -300,7 +305,7 @@ const UploadRow = memo(function UploadRow({ onFilesAdded, onPreview, onRemoveJob
               }}
               title="Retry conversion"
               aria-label="Retry conversion"
-              className="min-w-[36px] min-h-[36px] p-2 rounded-xl bg-white/90 border border-[#C4853C]/30 hover:bg-[#C4853C]/10 hover:border-[#C4853C] text-[#C4853C] flex items-center justify-center transition-colors shadow-xs"
+              className="min-w-[36px] min-h-[36px] p-2 rounded-xl bg-white border border-[#0071E3]/30 hover:bg-[#0071E3]/10 hover:border-[#0071E3] text-[#0071E3] flex items-center justify-center transition-colors"
             >
               <RotateCw className="w-4 h-4" />
             </button>
@@ -316,7 +321,7 @@ const UploadRow = memo(function UploadRow({ onFilesAdded, onPreview, onRemoveJob
               }}
               title="Cancel conversion"
               aria-label="Cancel conversion"
-              className="min-w-[36px] min-h-[36px] p-2 rounded-xl text-[#8C7B6B] hover:text-red-500 hover:bg-red-50/80 border border-transparent hover:border-red-200 flex items-center justify-center transition-colors"
+              className="min-w-[36px] min-h-[36px] p-2 rounded-xl text-[#6E6E73] hover:text-[#FF3B30] hover:bg-red-50 border border-transparent hover:border-red-200 flex items-center justify-center transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -348,11 +353,11 @@ const UploadRow = memo(function UploadRow({ onFilesAdded, onPreview, onRemoveJob
         </div>
       )}
 
-      {job.status === 'saving' && <p className="text-sm">Waiting for storage confirmation. Keep this tab open.</p>}
+      {job.status === 'saving' && <p className="text-xs text-[#6E6E73]">Waiting for storage confirmation. Keep this tab open.</p>}
       {job.status === 'failed' && job.error && (
         <div className="w-full pt-1">
-          <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-red-50/80 border border-red-100 text-[11px] text-[#C25B4E] font-medium leading-relaxed break-words">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#C25B4E]" />
+          <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-red-50 border border-red-100 text-[11px] text-[#FF3B30] font-medium leading-relaxed break-words">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#FF3B30]" />
             <span>{job.error}</span>
           </div>
         </div>

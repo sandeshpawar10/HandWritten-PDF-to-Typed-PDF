@@ -17,46 +17,46 @@ export function FAQDrawer({ isOpen, onClose, className }) {
     <Panel open={isOpen} position="right" onClose={onClose} label="Frequently Asked Questions & Help">
       <div className={cn("flex flex-col h-full", className)}>
         {/* Header */}
-        <div className="apple-glass-bar p-5 border-b border-[#E8DFD0] flex items-center justify-between">
+        <div className="apple-glass-bar p-5 border-b border-black/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#8B5E3C]/10 border border-[#8B5E3C]/20 flex items-center justify-center">
-              <HelpCircle className="w-5 h-5 text-[#8B5E3C]" />
+            <div className="w-9 h-9 rounded-xl bg-[#0071E3]/10 border border-[#0071E3]/20 flex items-center justify-center">
+              <HelpCircle className="w-5 h-5 text-[#0071E3]" />
             </div>
             <div>
-              <h3 className="font-serif font-black text-base text-[#3D2E1C] type-heading">Help & Documentation</h3>
-              <p className="text-[11px] text-[#8C7B6B]">Everything you need to know about TypedDoc</p>
+              <h3 className="font-sans font-semibold text-base text-[#1D1D1F] type-heading">Help & Documentation</h3>
+              <p className="text-[11px] text-[#6E6E73]">Everything you need to know about TypedDoc</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close help drawer"
-            className="p-2 rounded-xl text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8] transition-colors"
+            className="p-2 rounded-xl text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/[0.05] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Accordion Content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-3">
+        <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#F5F5F7]">
           {DEFAULT_FAQ_ITEMS.map((item) => {
             const isExpanded = openItem === item.id;
             return (
               <div
                 key={item.id}
-                className="rounded-2xl border border-[#E8DFD0] bg-[#FFFBF5] overflow-hidden transition-shadow duration-150 shadow-xs hover:shadow-sm"
+                className="rounded-2xl border border-black/[0.08] bg-white overflow-hidden transition-shadow duration-150 shadow-2xs hover:shadow-xs"
               >
                 <button
                   type="button"
                   onClick={() => setOpenItem(isExpanded ? null : item.id)}
                   aria-expanded={isExpanded}
-                  className="w-full p-4 text-left flex items-center justify-between gap-3 font-semibold text-[13px] text-[#3D2E1C] hover:text-[#8B5E3C] transition-colors"
+                  className="w-full p-4 text-left flex items-center justify-between gap-3 font-semibold text-[13px] text-[#1D1D1F] hover:text-[#0071E3] transition-colors"
                 >
                   <span>{item.question}</span>
                   <ChevronDown
                     className={cn(
-                      "w-4 h-4 shrink-0 text-[#8C7B6B] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
-                      isExpanded && "rotate-180 text-[#8B5E3C]"
+                      "w-4 h-4 shrink-0 text-[#86868B] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                      isExpanded && "rotate-180 text-[#0071E3]"
                     )}
                   />
                 </button>
@@ -73,7 +73,7 @@ export function FAQDrawer({ isOpen, onClose, className }) {
                       }}
                       className="overflow-hidden"
                     >
-                      <div className="p-4 pt-0 text-[12px] text-[#6B5D4F] leading-relaxed border-t border-[#E8DFD0]/40 mt-1">
+                      <div className="p-4 pt-0 text-[12px] text-[#6E6E73] leading-relaxed border-t border-black/[0.05] mt-1">
                         {item.answer}
                       </div>
                     </motion.div>
@@ -85,7 +85,7 @@ export function FAQDrawer({ isOpen, onClose, className }) {
         </div>
 
         {/* Footer */}
-        <div className="apple-glass-bar p-4 border-t border-[#E8DFD0] text-center text-[11px] text-[#8C7B6B]">
+        <div className="apple-glass-bar p-4 border-t border-black/[0.08] text-center text-[11px] text-[#86868B]">
           <p>TypedDoc AI Engine v2.0 • Academic OCR Architecture</p>
         </div>
       </div>

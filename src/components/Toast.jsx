@@ -106,9 +106,9 @@ function Toast({ toast: item, onDismiss }) {
     },
     info: {
       icon: Info,
-      bgClass: 'bg-[#FFFBF5]/94 border-[#E8DFD0]',
-      iconClass: 'text-[#8B5E3C]',
-      textClass: 'text-[#3D2E1C]'
+      bgClass: 'bg-white/95 border-black/[0.08]',
+      iconClass: 'text-[#0071E3]',
+      textClass: 'text-[#1D1D1F]'
     }
   };
 

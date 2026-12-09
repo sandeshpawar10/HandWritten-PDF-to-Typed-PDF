@@ -68,16 +68,16 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
     <Panel open label="Formatted Document" position="viewer" onClose={onClose}>
       <div className="viewer-body flex flex-col">
         {/* Header */}
-        <div className="apple-glass-bar flex items-center viewer-actions justify-between p-3 sm:p-4 border-b border-[#E8DFD0] gap-2 shrink-0">
+        <div className="apple-glass-bar flex items-center viewer-actions justify-between p-3 sm:p-4 border-b border-black/[0.08] gap-2 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFF8EE] border border-[#E8DFD0] flex items-center justify-center shrink-0">
-              <FileText className="w-5 h-5 text-[#8B5E3C]" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F5F5F7] border border-black/[0.08] flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5 text-[#0071E3]" />
             </div>
             <div className="min-w-0">
-              <h3 id="modal-doc-title" className="text-sm sm:text-base font-bold text-[#3D2E1C] type-heading truncate">
+              <h3 id="modal-doc-title" className="text-sm sm:text-base font-semibold text-[#1D1D1F] type-heading truncate">
                 Formatted Document
               </h3>
-              <p className="filename text-xs text-[#6B5D4F]">
+              <p className="filename text-xs text-[#6E6E73]">
                 {filename || 'document.pdf'}
               </p>
             </div>
@@ -116,10 +116,10 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
             <button
               onClick={handleDownloadPdf}
               disabled={!formattedPdf && !content}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors shadow-2xs ${
                 formattedPdf || content
-                  ? 'bg-[#8B5E3C] text-white hover:bg-[#70482D]'
-                  : 'bg-[#E8DFD0] text-[#8C7B6B] cursor-not-allowed'
+                  ? 'bg-[#0071E3] text-white hover:bg-[#0077ED]'
+                  : 'bg-[#F5F5F7] text-[#86868B] cursor-not-allowed'
               }`}
               title={formattedPdf ? 'Download Formatted PDF' : 'Save as PDF'}
             >
@@ -131,10 +131,10 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
             <button
               onClick={handleDownloadDocx}
               disabled={!formattedDocx}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors shadow-2xs ${
                 formattedDocx
-                  ? 'bg-[#5B8C5A] text-white hover:bg-[#497348]'
-                  : 'bg-[#E8DFD0] text-[#8C7B6B] cursor-not-allowed'
+                  ? 'bg-[#34C759] text-white hover:bg-[#2DB350]'
+                  : 'bg-[#F5F5F7] text-[#86868B] cursor-not-allowed'
               }`}
               title={formattedDocx ? 'Download Formatted Word Document' : 'DOCX not generated'}
             >
@@ -145,7 +145,7 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
 
             <button
               onClick={onClose}
-              className="p-2 text-[#8C7B6B] hover:text-[#3D2E1C] hover:bg-[#F5F0E8] rounded-xl transition-colors outline-none"
+              className="p-2 text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/[0.05] rounded-xl transition-colors outline-none"
               aria-label="Close dialog"
             >
               <X className="w-5 h-5" />
@@ -154,7 +154,7 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
         </div>
 
         {/* Content Viewer */}
-        <div className="flex-1 overflow-hidden bg-[#F5F0E8]/60 relative">
+        <div className="flex-1 overflow-hidden bg-[#F5F5F7] relative">
           {activeTab === 'pdf' && (
             pdfUrl ? (
               <iframe
@@ -165,14 +165,14 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
             ) : (
               <div className="flex items-center justify-center h-full p-6">
                 <div className="text-center max-w-sm">
-                  <FileText className="w-12 h-12 text-[#8B5E3C] mx-auto mb-3" />
-                  <h4 className="font-bold text-[#3D2E1C] text-base">Interactive Reading View Ready</h4>
-                  <p className="text-xs text-[#6B5D4F] mt-1 mb-4">
+                  <FileText className="w-12 h-12 text-[#0071E3] mx-auto mb-3" />
+                  <h4 className="font-semibold text-[#1D1D1F] text-base">Interactive Reading View Ready</h4>
+                  <p className="text-xs text-[#6E6E73] mt-1 mb-4">
                     PDF embedding is unavailable in this browser view. Switch to Reading View to preview or download the file above.
                   </p>
                   <button
                     onClick={() => setActiveTab('markdown')}
-                    className="px-4 py-2 bg-[#8B5E3C] text-white text-xs font-semibold rounded-xl hover:bg-[#70482D] transition-colors"
+                    className="px-4 py-2 bg-[#0071E3] text-white text-xs font-medium rounded-full hover:bg-[#0077ED] transition-colors"
                   >
                     Open Reading View
                   </button>
@@ -182,13 +182,13 @@ export function FormattedDocumentViewer({ formattedPdf, formattedDocx, content =
           )}
 
           {activeTab === 'markdown' && (
-            <div ref={markdownScrollRef} className="w-full h-full overflow-y-auto p-4 sm:p-8 bg-[#FFFBF5]">
+            <div ref={markdownScrollRef} className="w-full h-full overflow-y-auto p-4 sm:p-8 bg-[#F5F5F7]">
               <div className="max-w-5xl mx-auto flex gap-8 items-start">
-                <div className="flex-1 min-w-0 max-w-3xl bg-white p-6 sm:p-10 rounded-2xl border border-[#E8DFD0] shadow-sm">
+                <div className="flex-1 min-w-0 max-w-3xl bg-white p-6 sm:p-10 rounded-2xl border border-black/[0.08] shadow-xs">
                   {content ? (
                     <MarkdownPreview content={content} />
                   ) : (
-                    <p className="text-sm text-[#8C7B6B] italic">No document text available.</p>
+                    <p className="text-sm text-[#86868B] italic">No document text available.</p>
                   )}
                 </div>
 

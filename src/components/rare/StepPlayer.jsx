@@ -48,7 +48,7 @@ export function StepPlayer({
                   <div
                     className={cn(
                       "h-full w-full transition-colors duration-300",
-                      isCompleted ? "bg-[#8B5E3C]" : isCurrent ? "bg-[#8B5E3C]/40" : "bg-[#E8DFD0]"
+                      isCompleted ? "bg-[#0071E3]" : isCurrent ? "bg-[#0071E3]/40" : "bg-[#E5E5EA]"
                     )}
                   />
                 </div>
@@ -57,11 +57,11 @@ export function StepPlayer({
               {/* Node indicator */}
               <div
                 className={cn(
-                  "relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold transition-colors duration-300 border-2 select-none shadow-xs",
-                  isCompleted && "bg-[#8B5E3C] border-[#8B5E3C] text-white",
-                  isCurrent && !isError && "bg-white border-[#8B5E3C] text-[#8B5E3C] ring-4 ring-[#8B5E3C]/15",
+                  "relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold transition-colors duration-300 border-2 select-none shadow-2xs",
+                  isCompleted && "bg-[#0071E3] border-[#0071E3] text-white",
+                  isCurrent && !isError && "bg-white border-[#0071E3] text-[#0071E3] ring-4 ring-[#0071E3]/15",
                   isCurrent && isError && "bg-red-500 border-red-500 text-white ring-4 ring-red-100",
-                  isPending && "bg-[#FFFBF5] border-[#E8DFD0] text-[#8C7B6B]"
+                  isPending && "bg-white border-[#E5E5EA] text-[#86868B]"
                 )}
               >
                 {isCompleted ? (
@@ -80,11 +80,11 @@ export function StepPlayer({
               {/* Step label */}
               <span
                 className={cn(
-                  "mt-2 text-[10px] sm:text-[11px] font-bold text-center leading-tight transition-colors px-1",
-                  isCurrent && !isError && "text-[#8B5E3C]",
+                  "mt-2 text-[10px] sm:text-[11px] font-semibold text-center leading-tight transition-colors px-1",
+                  isCurrent && !isError && "text-[#0071E3]",
                   isCurrent && isError && "text-red-600",
-                  isCompleted && "text-[#3D2E1C]",
-                  isPending && "text-[#8C7B6B]/70"
+                  isCompleted && "text-[#1D1D1F]",
+                  isPending && "text-[#86868B]"
                 )}
               >
                 {step.label}

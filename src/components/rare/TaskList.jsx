@@ -19,16 +19,16 @@ export function TaskList({
   if (!tasks.length) return null;
 
   return (
-    <div className={cn("p-4 rounded-2xl bg-[#FFFBF5] border border-[#E8DFD0] shadow-xs text-xs font-sans", className)}>
+    <div className={cn("p-4 rounded-2xl bg-white border border-black/[0.08] shadow-2xs text-xs font-sans", className)}>
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#E8DFD0]">
+      <div className="flex items-center justify-between pb-3 mb-2 border-b border-black/[0.06]">
         <div className="flex items-center gap-2">
           {allCompleted ? (
             <Check className="w-4 h-4 text-emerald-600" />
           ) : (
             <AlertCircle className="w-4 h-4 text-amber-600" />
           )}
-          <span className="font-bold text-[#3D2E1C]">{title}</span>
+          <span className="font-semibold text-[#1D1D1F]">{title}</span>
         </div>
         <span className={cn(
           "font-mono text-[10px] font-bold px-2 py-0.5 rounded-full",
@@ -50,8 +50,8 @@ export function TaskList({
                 className={cn(
                   "w-full text-left p-2 rounded-xl transition-colors flex items-start gap-2.5 group border",
                   isDone
-                    ? "bg-white/40 border-[#E8DFD0]/40 text-[#8C7B6B]"
-                    : "bg-white border-[#E8DFD0] text-[#3D2E1C] hover:border-[#8B5E3C]/30 shadow-2xs"
+                    ? "bg-[#F5F5F7] border-black/[0.05] text-[#86868B]"
+                    : "bg-white border-black/[0.08] text-[#1D1D1F] hover:border-[#0071E3]/40 shadow-2xs"
                 )}
                 role="checkbox"
                 aria-checked={isDone}
@@ -61,7 +61,7 @@ export function TaskList({
                     "w-4 h-4 mt-0.5 rounded-md flex items-center justify-center shrink-0 border transition-colors",
                     isDone
                       ? "bg-emerald-600 border-emerald-600 text-white"
-                      : "border-[#D4C9B8] group-hover:border-[#8B5E3C] bg-white"
+                      : "border-[#D1D1D6] group-hover:border-[#0071E3] bg-white"
                   )}
                 >
                   {isDone && <Check className="w-3 h-3 stroke-[3]" />}
@@ -72,7 +72,7 @@ export function TaskList({
                     {task.label}
                   </span>
                   {task.detail && (
-                    <span className="text-[10px] text-[#8C7B6B] block mt-0.5 font-mono">
+                    <span className="text-[10px] text-[#6E6E73] block mt-0.5 font-mono">
                       {task.detail}
                     </span>
                   )}

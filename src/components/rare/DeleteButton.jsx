@@ -86,7 +86,7 @@ export function DeleteButton({
             type="button"
             onClick={handleClick}
             aria-label={ariaLabel}
-            className="p-2 rounded-xl text-[#8C7B6B] hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors shadow-xs"
+            className="p-2 rounded-xl text-[#86868B] hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors"
           >
             <Trash2 className="w-4 h-4" />
           </button>
